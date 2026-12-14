@@ -19,12 +19,28 @@
 [data-slot="sidebar"] input { background: transparent !important; }
 /* Hide the running-chat arc ring on sidebar rows */
 .arc-row { display: none !important; }
-/* ── Sections: Pinned, then the history ──
-   Both are Hermes' own. Hermes' nav group (New session, Capabilities,
-   Messaging, and in Advanced mode Artifacts and Scheduled jobs, plus any row
-   a plugin adds) is not shown: "New session" is in the corner (12-corner.css)
-   and the pages open from the surfaces menu, top right, and their shortcuts. */
-[data-slot="sidebar"] [data-slot="sidebar-content"] > [data-slot="sidebar-group"]:has([data-tour^="sidebar-nav-"]) { display: none !important; }
+/* ── Primary Nav Group (New session, Today, Capabilities, Messaging, etc.) ──
+   Kept compact and visible so every core page & New Session (Ctrl+N) stay
+   1-click accessible in Sessions mode without cluttering the header. */
+[data-slot="sidebar"] [data-slot="sidebar-content"] > [data-slot="sidebar-group"]:has([data-tour^="sidebar-nav-"]) {
+  padding-top: 6px !important;
+  padding-bottom: 4px !important;
+}
+[data-slot="sidebar"] [data-slot="sidebar-group"]:has([data-tour^="sidebar-nav-"]) [data-sidebar="menu-button"] {
+  min-height: 26px !important;
+  height: 26px !important;
+  padding-inline: 8px !important;
+  font-size: var(--mg-fs-ui) !important;
+  color: var(--mg-text-2) !important;
+}
+[data-slot="sidebar"] [data-slot="sidebar-group"]:has([data-tour^="sidebar-nav-"]) [data-sidebar="menu-button"]:hover {
+  background: var(--mg-hover) !important;
+  color: var(--mg-text) !important;
+}
+[data-slot="sidebar"] [data-slot="sidebar-group"]:has([data-tour^="sidebar-nav-"]) [data-sidebar="menu-button"][data-active="true"] {
+  background: var(--mg-active) !important;
+  color: var(--mg-text) !important;
+}
 /* Pinned: Hermes' own section, above the history. Shown
    only when something is pinned, as in the reference; pin from a row's menu,
    with shift-click, or from home. */
@@ -43,15 +59,11 @@
 [data-slot="sidebar"] .row-hover span.grid.shrink-0[class*="size-3.5"] { display: none !important; }
 /* The model's mark at the head of a session row (src/modules/25-session-marks.js) */
 [data-slot="sidebar"] .mg-row-model { flex: none; align-self: center; width: 13px; height: 13px; margin-right: 6px; }
-/* Working session: soft shimmer sweep across the title + breathing model mark.
-   At its dimmest the title is the third text step (4.5:1 and up); the sweep
-   lifts it to the first. With motion off the sweep stands still and the ring
-   in place of the time (below) still says the row is working. */
+/* Working session: compositor-friendly pulse instead of background-clip: text
+   paint storms every frame. */
 [data-slot="sidebar"] :is(.row-hover[data-working="true"], .mf-srow[data-working="true"]) :is(.hover-marquee-inner, .mf-stitle) {
-  background: linear-gradient(90deg, var(--mg-text-3) 0%, var(--mg-text) 45%, var(--mg-text-3) 90%);
-  background-size: 220% 100%;
-  -webkit-background-clip: text; background-clip: text; color: transparent !important;
-  animation: mf-shimmer 1.8s linear infinite;
+  color: var(--mg-text-2) !important;
+  animation: monograph-pulse 1.6s ease-in-out infinite;
 }
 /* Working session: spinner ring replaces the timestamp (folder rows get one at the right edge) */
 [data-slot="sidebar"] .row-hover[data-working="true"] time { font-size: 0 !important; display: inline-flex; vertical-align: middle; }
@@ -84,11 +96,11 @@
 [data-slot="sidebar"] .row-hover:hover .hover-marquee-inner { color: var(--mg-text-2); }
 [data-slot="sidebar"] .row-hover:has([aria-label="Finished — unread"]) .hover-marquee-inner { color: var(--mg-text); font-weight: 500; }
 [data-slot="sidebar"] .row-hover[class~="bg-(--ui-row-active-background)"] .hover-marquee-inner { color: var(--mg-text); font-weight: 500; }
-/* New session: plain "+" instead of the robot, no shortcut */
-[data-slot="sidebar"] li:where([data-slot="sidebar"] *):has([data-tour="sidebar-nav-new-session"]) :is(.codicon, svg) { display: none !important; }
+/* New session: plain "+" instead of the robot, no shortcut; keep agent dropdown chevron visible */
+[data-slot="sidebar"] [data-sidebar="menu-button"]:has([data-tour="sidebar-nav-new-session"]) :is(.codicon, svg) { display: none !important; }
 [data-slot="sidebar"] li:where([data-slot="sidebar"] *):has([data-tour="sidebar-nav-new-session"]) [data-slot="kbd-group"],
 [data-slot="sidebar"] li:where([data-slot="sidebar"] *):has([data-tour="sidebar-nav-new-session"]) [data-slot="kbd"] { display: none !important; }
-[data-slot="sidebar"] li:where([data-slot="sidebar"] *):has([data-tour="sidebar-nav-new-session"]) button::before {
+[data-slot="sidebar"] [data-sidebar="menu-button"]:has([data-tour="sidebar-nav-new-session"])::before {
   content: ""; width: 14px; height: 14px; flex-shrink: 0;
   background:
     linear-gradient(currentColor, currentColor) center / 11px 1.75px no-repeat,
@@ -133,7 +145,7 @@
 [data-slot="context-menu-content"] .mf-inj.mf-sep { margin: 4px -4px; }
 .mf-sep { height: 1px; margin: 4px 6px; background: var(--mg-hairline); }
 /* ── Sidebar grid: icon column centre ≈25px, text column 44px, right edge = row edge ── */
-[data-tree-tab]:first-child { margin-left: 12px !important; }
+[data-panel-header] [role="tablist"]:not([aria-orientation="vertical"]) > [data-tree-tab]:first-child { margin-left: 8px !important; }
 [data-slot="sidebar"] li:where([data-slot="sidebar"] *):has([data-tour="sidebar-nav-new-session"]) button { gap: 12px !important; font-weight: 500 !important; }
 [data-slot="sidebar"] .group\/workspace.select-none { padding-left: 0 !important; }
 [data-slot="sidebar"] .group\/workspace.select-none span.h-px { display: none !important; }
@@ -144,7 +156,7 @@
 #mf-footer .mf-me { padding: 5px 6px 5px 2.5px !important; gap: 8px !important; }
 #mf-footer .mf-me img { width: 22px !important; height: 22px !important; }
 #mf-footer .mf-conn { width: 28px !important; height: 28px !important; }
-[data-slot="profile-rail"] { display: none !important; }
+/* Allow profile rail when toggled on */
 /* Gateway section (messaging platforms) above the footer */
 [data-mf-gw-host] { padding-bottom: 64px !important; }
 #mf-gateway { font-size: var(--mg-fs-meta); font-weight: 500; color: var(--mg-text-3); padding: 14px 0 6px; }

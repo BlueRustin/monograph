@@ -4,18 +4,18 @@
    Colour is reserved for identity marks (bots, model logos, service logos).
    Every section reads these; a value that is not a token is a defect. */
 :root {
-  /* Surfaces: one field, two raised steps, one sunk step */
-  --mg-canvas: #0c0c0d;
-  --mg-surface: #141415;
-  --mg-raised: #1c1c1e;
-  --mg-raised-2: #232325;
-  /* One step below the field: where you type and where code sits */
-  --mg-well: #0f0f10;
+  /* Surfaces: deep Grokbot obsidian canvas + subtle lifted steps */
+  --mg-canvas: #000000;
+  --mg-surface: #0a0a0c;
+  --mg-raised: #161618;
+  --mg-raised-2: #202024;
+  /* One step above canvas: where you type and where code sits */
+  --mg-well: #111113;
 
   /* Lines */
-  --mg-hairline: rgba(255, 255, 255, 0.07);
-  --mg-hairline-strong: rgba(255, 255, 255, 0.11);
-  --mg-hairline-bold: rgba(255, 255, 255, 0.18);
+  --mg-hairline: rgba(255, 255, 255, 0.08);
+  --mg-hairline-strong: rgba(255, 255, 255, 0.13);
+  --mg-hairline-bold: rgba(255, 255, 255, 0.21);
 
   /* Interaction fills (sit on any surface) */
   --mg-hover: rgba(255, 255, 255, 0.04);
@@ -44,18 +44,16 @@
 
   /* Radii */
   --mg-r-window: 15px;
-  --mg-r-composer: 17px;
-  --mg-r-bubble: 13px;
+  --mg-r-composer: 20px;
+  --mg-r-bubble: 16px;
   --mg-r-card: 11px;
   --mg-r-chip: 10px;
   --mg-r-button: 8px;
   --mg-r-tile: 7px;
   --mg-r-tag: 6px;
 
-  /* Type. Hermes' own stack already resolves to the platform face (SF on
-     macOS, Segoe on Windows) and is left in charge; --mg-font is for surfaces
-     Monograph builds itself. */
-  --mg-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", system-ui, sans-serif;
+  /* Type. Inter Variable bundled in desktop app, crisp cross-platform fallbacks */
+  --mg-font: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
   --mg-fs-meta: 12px;
   --mg-fs-ui: 13px;
   --mg-fs-body: 15px;
@@ -130,7 +128,14 @@
      mix of Hermes' theme foreground, which is dark without the skin. */
   --conversation-scaffold-text: var(--mg-text-3) !important;
   --conversation-scaffold-meta: var(--mg-text-3) !important;
-  /* Hermes' named hues (status text, the memory tool's gold-to-purple title) */
+  /* Self-improvement memory/skill banners: keep the warm gold-to-violet gleam */
+  --tool-memory-legendary-from: #f5d08a !important;
+  --tool-memory-legendary-mid: #e8956b !important;
+  --tool-memory-legendary-to: #c4b5fd !important;
+  --tool-memory-legendary-icon: #e9b974 !important;
+  --tool-memory-legendary-meta: color-mix(in srgb, #c4b5fd 68%, var(--mg-text-3)) !important;
+  --tool-memory-legendary-glow: rgba(196, 181, 253, 0.42) !important;
+  /* Hermes' named hues (status text) */
   --ui-red: var(--mg-text) !important;
   --ui-orange: var(--mg-text-2) !important;
   --ui-yellow: var(--mg-text-2) !important;

@@ -13,6 +13,7 @@
    that moves other content is animated. */
 :root {
   --mg-ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --mg-ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
   --mg-press-scale: 0.97;
   --mg-layer-shift: 4px;
   --mg-layer-scale: 0.98;
@@ -44,6 +45,10 @@
 @keyframes mg-fade-out { to { opacity: 0; } }
 /* Something that arrives where it stays: a card, a pane's content, a page. */
 @keyframes mg-arrive { from { opacity: 0; transform: translateY(var(--mg-arrive-y, 4px)); } }
+@keyframes mg-sidebar-in { from { opacity: 0; transform: translateX(-8px); } }
+@keyframes mg-pane-in { from { opacity: 0; transform: translateY(4px); } }
+@keyframes mg-dialog-in { from { opacity: 0; transform: scale(0.96) translateY(6px); } }
+@keyframes mg-dialog-out { to { opacity: 0; transform: scale(0.97) translateY(4px); } }
 
 /* ── Kill switch: the one meaning of "motion off" ──
    Every Monograph stylesheet relies on this and says nothing of its own:

@@ -1,0 +1,299 @@
+/* GenUI: sleek shadcn/Monograph obsidian skin for hermes-genui (.hb-*) blocks.
+   Loaded under #mg-css and scoped to :root[data-mg-ready] so every variable
+   and rule cleanly outranks hermes-genui's light/blue fallbacks. */
+
+:root[data-mg-ready] .hb-tag {
+  --background: var(--mg-raised);
+  --foreground: var(--mg-text-2);
+}
+
+:root[data-mg-ready] .hb-blocks,
+:root[data-mg-ready] .dark .hb-blocks {
+  --hb-surface: var(--mg-surface);
+  --hb-card: var(--mg-well);
+  --hb-well: var(--mg-raised);
+  --hb-ink: var(--mg-text);
+  --hb-ink-2: var(--mg-text-assistant, #b9bac2);
+  --hb-muted: var(--mg-text-3);
+  --hb-line: var(--mg-hairline);
+  --hb-line-strong: var(--mg-hairline-strong);
+  --hb-accent: var(--mg-text);
+  --hb-accent-soft: rgba(255, 255, 255, 0.065);
+  --hb-accent-ink: #e4e4e7;
+  --hb-good: #4ade80;
+  --hb-warn: #fbbf24;
+  --hb-bad: #f87171;
+  --hb-shadow: 0 10px 30px rgba(0, 0, 0, 0.65), 0 1px 0 rgba(255, 255, 255, 0.05) inset;
+  --hb-ease-out: var(--mg-ease-smooth, cubic-bezier(0.22, 1, 0.36, 1));
+  --hb-chart-1: #e4e4e7;
+  --hb-chart-2: #71717a;
+  --hb-chart-3: #60a5fa;
+  --hb-chart-4: #34d399;
+  --hb-chart-5: #fbbf24;
+  --hb-chart-6: #c084fc;
+  --hb-chart-7: #f87171;
+  --hb-chart-8: #22d3ee;
+  gap: 8px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--hb-ink-2);
+}
+
+/* ── Surfaces & cards ── */
+:root[data-mg-ready] .hb-card,
+:root[data-mg-ready] .hb-state,
+:root[data-mg-ready] .hb-prep-group,
+:root[data-mg-ready] .hb-tr-card,
+:root[data-mg-ready] .hb-tr-row,
+:root[data-mg-ready] .hb-flip-face {
+  border-radius: var(--mg-r-card, 12px);
+  border: 1px solid var(--mg-hairline);
+  background: var(--mg-well);
+  transition: border-color var(--mg-dur-1) var(--mg-ease-out), background-color var(--mg-dur-1) var(--mg-ease-out);
+}
+:root[data-mg-ready] .hb-card:hover {
+  border-color: var(--mg-hairline-strong);
+}
+:root[data-mg-ready] .hb-card-title,
+:root[data-mg-ready] .hb-heading {
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--mg-text);
+}
+:root[data-mg-ready] .hb-section .hb-card {
+  background: var(--mg-well);
+  border-color: var(--mg-hairline);
+}
+
+/* ── Chips, badges & pill buttons (shadcn minimal style) ── */
+:root[data-mg-ready] .hb-chip,
+:root[data-mg-ready] .hb-tr-pill,
+:root[data-mg-ready] .hb-flow-chip {
+  border-radius: var(--mg-r-tag, 6px);
+  font-weight: 500;
+  font-size: 11.5px;
+}
+:root[data-mg-ready] .hb-chip-soft {
+  background: var(--mg-raised);
+  border: 1px solid var(--mg-hairline);
+  color: var(--mg-text-2);
+}
+:root[data-mg-ready] .hb-pill,
+:root[data-mg-ready] .hb-option,
+:root[data-mg-ready] .hb-followups .hb-pill,
+:root[data-mg-ready] .hb-table-pages button,
+:root[data-mg-ready] .hb-tr-help,
+:root[data-mg-ready] .hb-prep-ask {
+  min-height: 28px;
+  padding: 4px 11px;
+  border: 1px solid var(--mg-hairline-strong);
+  border-radius: var(--mg-r-button, 8px);
+  background: var(--mg-raised);
+  color: var(--mg-text-2);
+  font-size: 12.5px;
+  font-weight: 500;
+  transition: background-color var(--mg-dur-1) var(--mg-ease-out), border-color var(--mg-dur-1) var(--mg-ease-out), color var(--mg-dur-1) var(--mg-ease-out), transform var(--mg-dur-1) var(--mg-ease-out);
+}
+:root[data-mg-ready] .hb-pill:hover,
+:root[data-mg-ready] .hb-option:hover,
+:root[data-mg-ready] .hb-table-pages button:hover:not(:disabled) {
+  background: var(--mg-raised-2);
+  border-color: var(--mg-hairline-bold);
+  color: var(--mg-text);
+}
+:root[data-mg-ready] .hb-pill:active,
+:root[data-mg-ready] .hb-option:active {
+  transform: scale(0.98);
+}
+:root[data-mg-ready] .hb-pill-solid,
+:root[data-mg-ready] .hb-tr-go {
+  background: var(--mg-primary);
+  border-color: var(--mg-primary);
+  color: var(--mg-on-primary);
+  font-weight: 600;
+}
+:root[data-mg-ready] .hb-pill-solid:hover {
+  background: var(--mg-primary-hover);
+  border-color: var(--mg-primary-hover);
+  color: var(--mg-on-primary);
+}
+:root[data-mg-ready] .hb-option-on,
+:root[data-mg-ready] .hb-option-on:hover {
+  background: var(--mg-active);
+  border-color: var(--mg-text-3);
+  color: var(--mg-text);
+  font-weight: 600;
+}
+
+/* ── Tables: quiet sticky headers, subtle hairlines, no garish accents ── */
+:root[data-mg-ready] .hb-table-card {
+  border-radius: var(--mg-r-card, 12px);
+  background: var(--mg-well);
+}
+:root[data-mg-ready] .hb-table th {
+  background: var(--mg-well);
+  border-bottom: 1px solid var(--mg-hairline-strong);
+}
+:root[data-mg-ready] .hb-table th button {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  color: var(--mg-text-3);
+}
+:root[data-mg-ready] .hb-table td {
+  color: var(--mg-text-assistant, #b9bac2);
+  border-bottom-color: var(--mg-hairline);
+}
+:root[data-mg-ready] .hb-table td.hb-first {
+  color: var(--mg-text-2);
+  font-weight: 500;
+}
+:root[data-mg-ready] .hb-table tr.hb-best td.hb-first {
+  box-shadow: none;
+  background: rgba(255, 255, 255, 0.035);
+}
+:root[data-mg-ready] .hb-table th.hb-best-col {
+  box-shadow: inset 0 -1.5px 0 var(--mg-text-2);
+}
+
+/* ── Inputs, forms, sliders ── */
+:root[data-mg-ready] .hb-input,
+:root[data-mg-ready] .hb-table-tools input {
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--mg-hairline-strong);
+  border-radius: var(--mg-r-button, 8px);
+  background: var(--mg-surface);
+  color: var(--mg-text);
+  font-size: 13px;
+}
+:root[data-mg-ready] .hb-input:focus,
+:root[data-mg-ready] .hb-table-tools input:focus {
+  outline: none !important;
+  border-color: var(--mg-text-3);
+  box-shadow: none;
+}
+:root[data-mg-ready] .hb-calc-result {
+  border: 1px solid var(--mg-hairline);
+  border-radius: var(--mg-r-card, 12px);
+  background: var(--mg-raised);
+}
+:root[data-mg-ready] .hb-calc-result-label {
+  color: var(--mg-text-3);
+  font-weight: 500;
+}
+:root[data-mg-ready] .hb-calc-result-value {
+  color: var(--mg-text);
+  font-weight: 700;
+}
+
+/* ── Charts, KPIs, Diagrams & Tabs ── */
+:root[data-mg-ready] .hb-kpi-value,
+:root[data-mg-ready] .hb-chart-big {
+  color: var(--mg-text);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+:root[data-mg-ready] .hb-tip {
+  background: var(--mg-raised-2);
+  border: 1px solid var(--mg-hairline-strong);
+  border-radius: var(--mg-r-button, 8px);
+  backdrop-filter: blur(8px);
+}
+:root[data-mg-ready] .hb-callout {
+  border-radius: var(--mg-r-card, 12px);
+  border: 1px solid var(--mg-hairline);
+}
+:root[data-mg-ready] .hb-callout-info {
+  background: var(--mg-raised);
+}
+:root[data-mg-ready] .hb-tab {
+  font-size: 12.5px;
+  font-weight: 500;
+  border-radius: var(--mg-r-button, 8px) var(--mg-r-button, 8px) 0 0;
+}
+:root[data-mg-ready] .hb-tab-on,
+:root[data-mg-ready] .hb-tab-on:hover {
+  color: var(--mg-text);
+  border-bottom-color: var(--mg-text);
+}
+:root[data-mg-ready] .hb-flow-node {
+  border-radius: var(--mg-r-button, 8px);
+  border: 1px solid var(--mg-hairline-strong);
+  background: var(--mg-raised);
+  font-weight: 500;
+}
+:root[data-mg-ready] .hb-flow-lit {
+  border-color: var(--mg-text);
+  box-shadow: 0 0 0 1px var(--mg-text);
+}
+:root[data-mg-ready] .hb-flow-group {
+  border-style: solid;
+  border-color: var(--mg-hairline);
+  border-radius: var(--mg-r-card, 12px);
+  background: var(--mg-surface);
+}
+:root[data-mg-ready] .hb-flow-panel {
+  border: 1px solid var(--mg-hairline-strong);
+  border-radius: var(--mg-r-button, 8px);
+  background: var(--mg-raised);
+}
+
+/* ── Controls overlay: dark obsidian menus & action icons ── */
+:root[data-mg-ready] .hb-expand,
+:root[data-mg-ready] .hb-export,
+:root[data-mg-ready] .hb-export-btn {
+  border-color: var(--mg-hairline-strong);
+  border-radius: var(--mg-r-button, 8px);
+  background: var(--mg-raised);
+  color: var(--mg-text-2);
+}
+:root[data-mg-ready] .hb-export-btn.lit,
+:root[data-mg-ready] .hb-export-btn:hover,
+:root[data-mg-ready] .hb-expand:hover,
+:root[data-mg-ready] .hb-export:hover {
+  background: var(--mg-raised-2);
+  color: var(--mg-text);
+}
+:root[data-mg-ready] .hb-export-menu {
+  border: 1px solid var(--mg-hairline-strong);
+  border-radius: var(--mg-r-card, 12px);
+  background: var(--mg-raised);
+  box-shadow: var(--hb-shadow);
+}
+:root[data-mg-ready] .hb-export-menu > button {
+  color: var(--mg-text-2);
+  border-radius: var(--mg-r-tag, 6px);
+  font-size: 12.5px;
+}
+:root[data-mg-ready] .hb-export-menu > button:hover,
+:root[data-mg-ready] .hb-export-menu > button:focus-visible {
+  background: var(--mg-hover);
+  color: var(--mg-text);
+}
+:root[data-mg-ready] .hb-live {
+  border: 1px solid var(--mg-hairline);
+  border-radius: var(--mg-r-button, 8px);
+  background: var(--mg-well);
+}
+:root[data-mg-ready] .hb-board-overlay .hb-blocks {
+  border: 1px solid var(--mg-hairline-strong);
+  background: var(--mg-surface);
+}
+
+/* ── Weather, Calendar & Briefing banners: calm architectural dark ── */
+:root[data-mg-ready] .hb-blocks .hb-cal,
+:root[data-mg-ready] .hb-blocks .hb-weather {
+  border: 1px solid var(--mg-hairline);
+  border-radius: var(--mg-r-card, 12px);
+  background: linear-gradient(160deg, var(--mg-raised), var(--mg-well));
+}
+:root[data-mg-ready] .hb-brief {
+  border: 1px solid var(--mg-hairline-strong);
+  border-radius: var(--mg-r-card, 12px);
+}
+:root[data-mg-ready] .hb-tr-card,
+:root[data-mg-ready] .hb-tr-row {
+  border-left-width: 2px;
+}

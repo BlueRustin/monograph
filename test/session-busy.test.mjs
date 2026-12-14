@@ -132,7 +132,9 @@ test('session-busy: a tick outside a handover changes nothing', () => {
 // gateway, a fake clock and a fake timer.
 const here = path.dirname(fileURLToPath(import.meta.url))
 const source = fs.readFileSync(path.join(here, '..', 'src', 'plugin.js'), 'utf8')
-const body = source.slice(source.indexOf('function turnState('), source.indexOf('\n}\n', source.indexOf('function turnState(')) + 2)
+const from = source.indexOf('function turnState(')
+const closeMatch = source.slice(from).search(/\r?\n\}\r?\n/)
+const body = source.slice(from, from + closeMatch + 3)
 
 function rig() {
   const clock = { now: 0, timers: [] }

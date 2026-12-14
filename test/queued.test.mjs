@@ -116,7 +116,8 @@ test('queued: evicted forgets the listing', () => {
 const here = path.dirname(fileURLToPath(import.meta.url))
 const source = fs.readFileSync(path.join(here, '..', 'src', 'plugin.js'), 'utf8')
 const from = source.indexOf('function queuedBubbles(')
-const body = source.slice(from, source.indexOf('\n}\n', from) + 2)
+const closeMatch = source.slice(from).search(/\r?\n\}\r?\n/)
+const body = source.slice(from, from + closeMatch + 3)
 const KEY = 'hermes.plugin.monograph.queued'
 
 function rig(initial) {

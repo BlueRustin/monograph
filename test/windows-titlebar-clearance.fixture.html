@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en" data-mg-surfaces>
+<meta charset="utf-8">
+<title>Monograph: Windows titlebar clearance</title>
+<style>
+  /* Classic titlebar-controls.tsx: BandOverlays (pane tools) precedes the right
+     cluster; wiring.tsx publishes the inset on their display:contents ancestor. */
+  * { box-sizing: border-box }
+  body { margin: 0 }
+  #wiring { display: contents }
+  .fixed { position: fixed; display: flex; z-index: 70; -webkit-app-region: no-drag }
+  [data-titlebar-cluster="right"] { right: var(--titlebar-tools-right) }
+  #pane { right: calc(var(--titlebar-tools-right) + 96px) }
+  button { width: 24px; height: 24px; padding: 0; -webkit-app-region: no-drag }
+  /* window-controls.tsx, distinct from both app tool rows. */
+  [data-window-controls] { position: fixed; top: 0; right: 0; z-index: 100; display: flex; height: 2.125rem; -webkit-app-region: no-drag }
+  [data-window-controls] button { width: 2.875rem; height: 100% }
+  [data-window-controls][hidden], button[hidden] { display: none }
+  #overlay { position: fixed; right: 0; top: 0; pointer-events: none }
+  [data-window-drag-handle] { height: 34px; width: 48px; -webkit-app-region: drag }
+  pre { margin: 2rem 1rem; white-space: pre-wrap }
+</style>
+<link rel="stylesheet" href="../src/css/10-shell.css">
+<link rel="stylesheet" href="../src/css/12-corner.css">
+<link rel="stylesheet" href="../src/css/14-surfaces.css">
+<div id="wiring">
+  <div class="fixed" data-titlebar-cluster="left"><button aria-label="Toggle sidebar">≡</button></div>
+  <div class="fixed" id="pane"><button id="preview" aria-label="Preview">P</button><button data-tour="mg-surfaces" aria-label="Surfaces">☷</button></div>
+  <div class="fixed" data-titlebar-cluster="right"><button aria-label="Enter HUD mode">H</button><button aria-label="Swap sidebar sides">⇄</button></div>
+</div>
+<div data-window-controls role="group" aria-label="Window controls"><button aria-label="Minimize window">−</button><button aria-label="Maximize window">□</button><button aria-label="Close window">×</button></div>
+<div id="overlay" aria-hidden="true"></div>
+<div data-window-drag-handle></div>
+<pre id="result"></pre>
+<script>
+  // Open this file directly in Chromium. An Electron harness can rerun with
+  // runWindowsTitlebarFixture(webContents.getZoomFactor()) after native zoom.
+  window.runWindowsTitlebarFixture = (zoom = 1) => {
+    const $ = sel => document.querySelector(sel)
+    const root = document.documentElement, wiring = $('#wiring'), caption = $('[data-window-controls]')
+    const pane = $('#pane'), tools = $('[data-titlebar-cluster="right"]'), handle = $('[data-window-drag-handle]')
+    const box = el => el.getBoundingClientRect()
+    const failures = [], rows = []
+    for (const mode of ['no-caption', 'legacy-overlay', 'renderer']) {
+      for (const font of [20, 16]) for (const extraTool of [true, false]) {
+        // A native overlay has no DOM hit targets. Its measured width is in CSS
+        // px; renderer controls and their published reserve share rem units.
+        const legacyWidth = 168 / zoom
+        const reserve = mode === 'renderer' ? 'calc(3 * 2.875rem + .375rem + 1px)' : mode === 'legacy-overlay' ? `${legacyWidth}px` : '0px'
+        root.style.fontSize = `${font}px`
+        root.style.setProperty('--mg-lights-y', `${17 / zoom}px`)
+        root.style.setProperty('--window-controls-right', reserve)
+        root.style.setProperty('--window-native-top', mode === 'renderer' ? '2.125rem' : `${34 / zoom}px`)
+        root.toggleAttribute('data-window-controls-end', mode !== 'no-caption')
+        wiring.style.setProperty('--titlebar-tools-right', mode === 'no-caption' ? '.75rem' : reserve)
+        caption.hidden = mode !== 'renderer'
+        $('#preview').hidden = !extraTool
+        root.style.setProperty('--mg-pane-tools-w', `${Math.ceil(box(pane).width)}px`)
+        // Measure the floating-point viewport edge; innerWidth rounds at fractional DPI.
+        $('#overlay').style.width = mode === 'legacy-overlay' ? `${legacyWidth}px` : '0px'
+        const end = mode === 'renderer' ? box(caption).left : box($('#overlay')).left
+        const r = box(tools), p = box(pane), tag = `${mode} root=${font} preview=${extraTool}`
+        // panel-titlebar.ts ends the tab/drag row at the right cluster's left edge.
+        handle.style.marginLeft = `${r.left - 48}px`
+        const check = (ok, msg) => { if (!ok) failures.push(`${tag}: ${msg}`) }
+        const clearance = end - Math.max(r.right, p.right)
+        const gap = p.left - r.right
+        check(clearance >= -0.05, `caption clearance ${clearance.toFixed(2)}px`)
+        check(gap >= 1.9, `app/pane gap ${gap.toFixed(2)}px`)
+        if (mode !== 'no-caption') {
+          check(p.top >= -0.05 && r.top >= -0.05, `clipped hit target at y=${p.top.toFixed(2)}`)
+          for (const b of document.querySelectorAll('button')) {
+            const rect = box(b)
+            if (!rect.width) continue
+            const hit = document.elementFromPoint(rect.x + rect.width/2, rect.y + rect.height/2)
+            check(hit?.closest('button') === b, `covered: ${b.ariaLabel}`)
+            check(getComputedStyle(b).webkitAppRegion === 'no-drag', `not clickable: ${b.ariaLabel}`)
+          }
+        }
+        const drag = getComputedStyle(handle, '::before')
+        check(drag.webkitAppRegion === 'drag' && parseFloat(drag.width) > 0, 'missing draggable strip')
+        if (mode !== 'no-caption') check(box(handle).right <= Math.min(r.left, p.left, end) + .05, 'drag strip extends under a control')
+        rows.push({ mode, font, extraTool, clearance, gap })
+      }
+    }
+    $('#result').textContent = failures.length ? failures.join('\n') : `PASS (${rows.length} scenarios)`
+    return { rows, failures }
+  }
+  runWindowsTitlebarFixture()
+</script>
+</html>

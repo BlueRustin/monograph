@@ -1,0 +1,136 @@
+/* ── Persistent chat highlights (CSS Custom Highlight API) ───────────────── */
+/* Zero DOM spans: painted natively by the Chromium compositor via ::highlight. */
+
+::highlight(mg-hl-amber) {
+  background-color: rgba(245, 196, 81, 0.27);
+  color: inherit;
+}
+
+::highlight(mg-hl-cyan) {
+  background-color: rgba(110, 200, 255, 0.23);
+  color: inherit;
+}
+
+::highlight(mg-hl-mint) {
+  background-color: rgba(110, 224, 155, 0.23);
+  color: inherit;
+}
+
+::highlight(mg-hl-rose) {
+  background-color: rgba(244, 128, 146, 0.25);
+  color: inherit;
+}
+
+#mg-hl-bar {
+  position: fixed;
+  z-index: 9998;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  border-radius: 999px;
+  background: rgba(16, 16, 18, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.58), 0 1px 0 rgba(255, 255, 255, 0.05) inset;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  pointer-events: auto;
+  user-select: none;
+  opacity: 0;
+  transform: translate3d(-50%, 4px, 0) scale(0.96);
+  transition:
+    opacity 130ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 130ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#mg-hl-bar[data-mg-hl-open] {
+  opacity: 1;
+  transform: translate3d(-50%, 0, 0) scale(1);
+}
+
+#mg-hl-bar[data-mg-hl-side='below'] {
+  transform: translate3d(-50%, -4px, 0) scale(0.96);
+}
+
+#mg-hl-bar[data-mg-hl-open][data-mg-hl-side='below'] {
+  transform: translate3d(-50%, 0, 0) scale(1);
+}
+
+#mg-hl-bar[hidden] {
+  display: none;
+}
+
+.mg-hl-dot {
+  position: relative;
+  width: 15px;
+  height: 15px;
+  padding: 0;
+  border: 1.5px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  background: var(--mg-hl-swatch, #f5c451);
+  cursor: pointer;
+  transition: transform 110ms ease, border-color 110ms ease, box-shadow 110ms ease;
+}
+
+.mg-hl-dot[data-mg-hl-color='amber'] {
+  --mg-hl-swatch: #f5c451;
+}
+
+.mg-hl-dot[data-mg-hl-color='cyan'] {
+  --mg-hl-swatch: #6ec8ff;
+}
+
+.mg-hl-dot[data-mg-hl-color='mint'] {
+  --mg-hl-swatch: #6ee09b;
+}
+
+.mg-hl-dot[data-mg-hl-color='rose'] {
+  --mg-hl-swatch: #f48092;
+}
+
+.mg-hl-dot:hover {
+  transform: scale(1.16);
+  border-color: rgba(255, 255, 255, 0.85);
+}
+
+.mg-hl-dot[data-mg-hl-active] {
+  border-color: #ffffff;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.2);
+}
+
+.mg-hl-sep {
+  width: 1px;
+  height: 14px;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.mg-hl-erase {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.72);
+  cursor: pointer;
+  transition: background-color 110ms ease, color 110ms ease;
+}
+
+.mg-hl-erase:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+.mg-hl-erase svg {
+  width: 13px;
+  height: 13px;
+}
+
+:root[data-mg-motion='off'] #mg-hl-bar,
+:root[data-mg-motion='off'] .mg-hl-dot,
+:root[data-mg-motion='off'] .mg-hl-erase {
+  transition: none !important;
+}

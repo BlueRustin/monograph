@@ -17,14 +17,21 @@ return Bloub
 // then redraws after shape/colour morphs settle so it lands on the final pose.
 const __settle = av => { clearTimeout(av.__st); av.__st = setTimeout(() => { if (av.el.isConnected) av.draw(av.engine.sample(av.rel() + 5)) }, 700) }
 const mount = (el, opts = {}) => {
-  const av = __bloub.mount(el, { ...opts, mode: 'still' })
-  av.draw(av.engine.sample(av.rel() + 5)); __settle(av)
+  const mode = opts.live ? (opts.mode || 'idle') : 'still'
+  const av = __bloub.mount(el, { ...opts, mode })
+  if (mode === 'still') { av.draw(av.engine.sample(av.rel() + 5)); __settle(av) }
   const set = av.set.bind(av)
   av.set = o => {
+    if (opts.live) { set(o); return }
+    const nextMode = opts.still ? 'still' : (o.mode === 'work' ? 'work' : 'still')
+    const nonModeDiff = Object.keys(o).some(k => k !== 'mode' && o[k] !== undefined && o[k] !== av.opts[k])
+    if (!nonModeDiff && nextMode === av.opts.mode) return
     const shapeChanged = o.shape !== undefined && o.shape !== av.opts.shape
     const colorChanged = o.color !== undefined && o.color !== av.opts.color
-    set({ ...o, mode: 'still' })
-    if (shapeChanged) __settle(av); else if (colorChanged) av.draw(av.engine.sample(av.rel() + 5))
+    set({ ...o, mode: nextMode })
+    if (nextMode === 'still') {
+      if (shapeChanged) __settle(av); else if (colorChanged || o.mode === 'still') av.draw(av.engine.sample(av.rel() + 5))
+    }
   }
   return av
 }
@@ -129,9 +136,10 @@ function renderPill() {
     const ic = document.createElement('span'); ic.className = 'bb-pill-ic'
     const tx = document.createElement('span'); tx.className = 'bb-pill-tx'
     pill.append(ic, tx); thread.appendChild(pill)
-    pillAv = mount(ic, { size: 22, shape: k.shape || 'circle', color: k.color || '#f2f2f2', paper: PAPER, mode: 'idle' })
+    pillAv = mount(ic, { size: 22, shape: k.shape || 'circle', color: k.color || '#f2f2f2', paper: PAPER, mode: 'idle', still: true })
   }
-  pill.querySelector('.bb-pill-tx').textContent = title
+  const tx = pill.querySelector('.bb-pill-tx')
+  if (tx.textContent !== title) tx.textContent = title
   const busy = host.state.busy?.get?.()
   pillAv?.set({ shape: k.shape || 'circle', color: k.color || '#f2f2f2', mode: busy ? 'work' : 'idle' })
 }
@@ -155,11 +163,23 @@ function fireNative(btn) {
   }
   btn.click()
 }
+let zoneRo = null
+let observedZone = null
 function placeCollapse() {
   document.getElementById('bb-collapse')?.remove()
   const zone = document.querySelector('[data-bb-left-zone]')
+  if (zone !== observedZone) {
+    zoneRo?.disconnect()
+    observedZone = zone
+    if (zone && typeof ResizeObserver !== 'undefined') {
+      zoneRo = new ResizeObserver(entries => {
+        const w = entries[0]?.contentRect?.width
+        if (typeof w === 'number') zone.toggleAttribute('data-bb-collapsed', w < 120)
+      })
+      zoneRo.observe(zone)
+    }
+  }
   if (zone) {
-    zone.toggleAttribute('data-bb-collapsed', zone.getBoundingClientRect().width < 120)
     // let the sidebar shrink below the core 237px floor (the sash reads computed min-width)
     if (!zone.__bbNarrow) { zone.__bbNarrow = 1
       for (let el = zone, i = 0; el && i < 4; el = el.parentElement, i++) if (parseFloat(getComputedStyle(el).minWidth) >= 200) el.setAttribute('data-bb-narrow', '')
@@ -192,13 +212,45 @@ function rosterPress(e) {
   const r = rosterTarget(e.target)
   if (r && !r.zone.hasAttribute('data-context-menu-skip')) { r.zone.setAttribute('data-context-menu-skip', ''); r.zone.setAttribute('data-bb-skip', '') }
 }
+let anchoredAdd = null, anchorMo = null, anchorTimer = 0
+function clearAnchor() {
+  clearTimeout(anchorTimer); anchorTimer = 0
+  anchorMo?.disconnect(); anchorMo = null
+  if (anchoredAdd) {
+    anchoredAdd.removeAttribute('data-bb-anchor')
+    anchoredAdd.style.left = ''; anchoredAdd.style.top = ''
+    anchoredAdd = null
+  }
+}
 function rosterContextMenu(e) {
   const r = rosterTarget(e.target)
   if (!r) return
   const { add } = r
   e.preventDefault(); e.stopImmediatePropagation()
+  clearAnchor()
+  anchoredAdd = add
   add.setAttribute('data-bb-anchor', '')
-  add.style.left = e.clientX + 'px'; add.style.top = e.clientY + 'px'
+  // Menu opens align="end" (right edge aligned to anchor); offset X by ~165px so
+  // the menu's left edge lands directly beside the pointer inside the sidebar.
+  const targetX = Math.min(window.innerWidth - 12, Math.max(175, e.clientX + 165))
+  const targetY = Math.min(window.innerHeight - 140, Math.max(8, e.clientY))
+  add.style.left = targetX + 'px'; add.style.top = targetY + 'px'
+  const rect = add.getBoundingClientRect()
+  if (Math.abs(rect.left - targetX) > 2 || Math.abs(rect.top - targetY) > 2) {
+    add.style.left = (targetX + (targetX - rect.left)) + 'px'
+    add.style.top = (targetY + (targetY - rect.top)) + 'px'
+  }
+  let sawOpen = false
+  anchorMo = new MutationObserver(() => {
+    if (!add.isConnected) { clearAnchor(); return }
+    const expanded = add.getAttribute('aria-expanded') === 'true'
+    if (expanded) sawOpen = true
+    else if (sawOpen) clearAnchor()
+  })
+  anchorMo.observe(add, { attributes: true, attributeFilter: ['aria-expanded'] })
+  anchorTimer = setTimeout(() => {
+    if (anchoredAdd === add && add.getAttribute('aria-expanded') !== 'true') clearAnchor()
+  }, 300)
   add.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerType: 'mouse', ctrlKey: false }))
 }
 function renderMascot() {
@@ -329,16 +381,15 @@ function renderHero() {
     const nm = document.createElement('span'); nm.className = 'bb-hero-name'
     hero.append(face, nm)
     list.insertBefore(hero, list.firstChild)
-    heroAv = mount(face, { size: 76, ...PRIMARY, paper: PAPER, mode: 'idle' })
+    heroAv = mount(face, { size: 76, ...PRIMARY, paper: PAPER, mode: 'idle', live: true })
     hero.addEventListener('click', () => document.querySelector('[data-roster-key$="::default"]')?.click())
     hero.addEventListener('contextmenu', e => { e.preventDefault(); const r = document.querySelector('[data-roster-key$="::default"]'); r?.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: e.clientX, clientY: e.clientY })) })
   }
   const hn = hero.querySelector('.bb-hero-name'); if (hn.textContent !== name) hn.textContent = name
   const act = row.className.includes('row-active'); if (hero.hasAttribute('data-active') !== act) hero.toggleAttribute('data-active', act)
   heroAv?.set({ mode: working ? 'work' : 'idle' })
-  // header: tag it for styling
-  const add = [...document.querySelectorAll('button[aria-label="New bot or group chat"]')].find(b => b.offsetParent)
-  __set(add?.parentElement?.parentElement, 'data-bb-roster-head')
+  // header: tag it for styling (reuse visibleAdd hit to avoid extra DOM/layout query)
+  __set(addB?.parentElement?.parentElement, 'data-bb-roster-head')
 }
 
 export default {
@@ -348,17 +399,40 @@ export default {
     pctx = ctx
     window.addEventListener('contextmenu', rosterContextMenu, true)
     window.addEventListener('pointerdown', rosterPress, true)
+    let lookRaf = 0, lookTimer = 0, lastX = 0, lastY = 0
+    const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v)
+    const relaxLook = () => { if (heroAv?.el?.isConnected) heroAv.engine.setLook({ yaw: 0, pitch: 0, mix: 0, spin: 0, wander: 1 }, heroAv.rel()) }
+    const applyLook = () => {
+      lookRaf = 0
+      const hero = document.getElementById('bb-hero')
+      if (!hero || !heroAv?.el?.isConnected || hero.offsetParent === null) return
+      const r = hero.getBoundingClientRect()
+      if (!r.width || !r.height) return
+      const dx = clamp((lastX - (r.left + r.width / 2)) / 260, -1, 1)
+      const dy = clamp((lastY - (r.top + r.height * 0.45)) / 200, -1, 1)
+      heroAv.engine.setLook({ yaw: dx * 34, pitch: -dy * 24, mix: 0.9, spin: 0, wander: 0.35 }, heroAv.rel())
+    }
+    const onPointerMove = e => {
+      lastX = e.clientX; lastY = e.clientY
+      if (!lookRaf) lookRaf = requestAnimationFrame(applyLook)
+      clearTimeout(lookTimer); lookTimer = setTimeout(relaxLook, 2400)
+    }
+    window.addEventListener('pointermove', onPointerMove, { passive: true })
+    window.addEventListener('pointerleave', relaxLook, { passive: true })
     const run = () => { try { scan(); renderMascot(); renderPill(); renderPicker(); renderHero(); placeCollapse() } catch (e) { console.warn('bloub-bots', e) } }
     const runT = __throttle(run, 150)
     const mo = new MutationObserver(recs => { if (__relevant(recs)) runT() })
     mo.observe(document.body, { childList: true, subtree: true })
-    const iv = setInterval(() => { if (document.hidden) return; sync(); renderPill(); placeCollapse(); renderHero() }, 1500)
+    const iv = setInterval(() => { if (document.hidden) return; sync(); renderPill(); renderHero() }, 1500)
     run()
     ctx.onDispose(() => {
-      mo.disconnect(); clearInterval(iv)
+      mo.disconnect(); clearInterval(iv); clearTimeout(lookTimer); if (lookRaf) cancelAnimationFrame(lookRaf)
+      window.removeEventListener('pointermove', onPointerMove); window.removeEventListener('pointerleave', relaxLook)
+      zoneRo?.disconnect(); zoneRo = null; observedZone = null
       for (const svg of live) { const r = faces.get(svg); r?.av.destroy(); r?.wrap.remove(); if (r?.target) r.target.style.display = '' }
       live.clear()
       document.getElementById('bb-pill')?.remove(); document.getElementById('bb-mascot')?.remove(); document.getElementById('bb-hero')?.remove()
+      clearAnchor()
       window.removeEventListener('contextmenu', rosterContextMenu, true); window.removeEventListener('pointerdown', rosterPress, true); document.querySelectorAll('[data-bb-narrow]').forEach(n => n.removeAttribute('data-bb-narrow'))
       document.querySelectorAll('[data-bb-sidebar-tabs]').forEach(n => n.removeAttribute('data-bb-sidebar-tabs'))
     })

@@ -55,10 +55,8 @@
 /* Dialogs sit in the middle: they only scale and fade. The command palette
    hangs from the top, so it also comes down a few pixels. Overlays fade. */
 [data-slot="dialog-content"] {
-  --mg-lx: 0px; --mg-ly: 0px;
-
-  &[data-state="open"] { animation: mg-layer-in var(--mg-dur-2) var(--mg-ease-out); }
-  &[data-state="closed"] { animation: mg-layer-out var(--mg-dur-1) var(--mg-ease-in) both; }
+  &[data-state="open"] { animation: mg-dialog-in var(--mg-dur-2) var(--mg-ease-smooth); }
+  &[data-state="closed"] { animation: mg-dialog-out var(--mg-dur-1) var(--mg-ease-in) both; }
 }
 [role="dialog"][data-state]:not([data-slot]) {
   --mg-lx: 0px; --mg-ly: calc(var(--mg-layer-shift) * -1);
@@ -95,21 +93,21 @@
    by putting it back, in one frame each. The width change is layout and is
    left alone; coming back, the sidebar's content fades in. Collapsing has
    nothing left to animate. */
-[data-slot="sidebar"] { animation: mg-fade-in var(--mg-dur-2) var(--mg-ease-out); }
+[data-slot="sidebar"] { animation: mg-sidebar-in var(--mg-dur-2) var(--mg-ease-smooth); }
+[data-slot="sidebar"] [data-sidebar="menu-button"]:active,
+[data-roster-key]:active { transform: scale(0.985); }
 
 /* ── Side panes ──
-   Files / Review open as a zone of the layout (no transition there either);
-   the pane's content fades in. Kept-alive panes (Terminal, Browser) are shown
-   and hidden in place; they fade in when shown. Hiding is immediate, because
-   the zone around them is already gone. */
-[data-tree-group] aside { animation: mg-fade-in var(--mg-dur-2) var(--mg-ease-out); }
+   Files / Review / Topics / Routines / Kept-alive panes fade & settle smoothly
+   on open or tab switch (compositor-only, zero layout cost). */
+[data-tree-group] aside,
+[data-page-surface] { animation: mg-pane-in var(--mg-dur-2) var(--mg-ease-smooth); }
 /* The Agent pane (ours, 20-agent-panel.js) opens the same way: its zone is
-   there at once, its content fades in. It mounted in one frame before, a
-   hard cut beside a chat that otherwise eases everything. It mounts once
-   per opening, so nothing here replays on a change inside it. */
-.mg-agent { animation: mg-fade-in var(--mg-dur-2) var(--mg-ease-out); }
+   there at once, its content fades in. */
+.mg-agent { animation: mg-pane-in var(--mg-dur-2) var(--mg-ease-smooth); }
 [data-pane-host]:not([aria-hidden="true"]) {
-  transition: opacity var(--mg-dur-2) var(--mg-ease-out);
+  animation: mg-pane-in var(--mg-dur-2) var(--mg-ease-smooth);
+  transition: opacity var(--mg-dur-2) var(--mg-ease-smooth);
   @starting-style { opacity: 0; }
 }
 [data-pane-host][aria-hidden="true"] { opacity: 0; }

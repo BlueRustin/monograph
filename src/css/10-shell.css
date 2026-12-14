@@ -45,12 +45,22 @@
 [data-slot="butterbar"]:has(a[href*="nousresearch.com/terms"]) { display: none !important; }
 /* Strict black & white: neutralise any leftover accent */
 :root { --ui-accent: #f2f2f2 !important; }
-/* Except where a service logo is drawn (data-mg-service, src/modules/00-
-   services.js): logos keep their colour. A row that is a service row, or
-   that holds one, is not filtered whole; 34-services.css greys what lies
-   beside the logo in a tool row. The :has() is asked of these rows only. */
-[data-role="system"]:not([data-mg-service]):not(:has([data-mg-service])),
-[data-conversation-scaffold]:not([data-mg-service]):not(:has([data-mg-service])) { filter: grayscale(1) !important; }
+/* Monochrome system scaffolding without GPU filter layers (filter: grayscale(1)
+   allocates compositor layers and triggers :has() walks during streaming). */
+[data-role="system"]:not([data-mg-service]),
+[data-conversation-scaffold]:not([data-mg-service]) { color: var(--mg-text-3); }
+
+/* Kill expensive backdrop-filter blur passes across Hermes surfaces for instant
+   frame times on Windows DWM and Chromium compositing. */
+:root { --translucency-glass-keep: 100% !important; }
+[data-slot="composer-surface"],
+[data-overlay-surface],
+[data-slot="dialog-overlay"],
+[data-glass-raised],
+[data-glass-opaque] {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
 /* Selection = a quiet fill and brighter text, not boxes. */
 /* Corner radius scale. Hermes sets --radius-scalar on :root only and every
    rounded utility reads it by inheritance, so :root is enough; setting it on
@@ -111,20 +121,23 @@
 /* Long tab titles end in an ellipsis instead of a hard cut */
 [data-tree-tab] .truncate { text-overflow: ellipsis !important; }
 
-/* Top-right: hide settings + layout editor. Both stay reachable: Settings from
-   the surfaces menu and ⌘,; the layout editor from ⌘K ("Toggle layout edit
-   mode") and ⌘⇧\. */
-button[aria-label="Open settings"], button[aria-label="Layout editor"] { display: none !important; }
-/* Advanced mode keeps two more of Hermes' buttons in that cluster, HUD mode
-   and Swap sidebar sides. The surfaces button holds the corner (14-surfaces.css),
-   so the cluster steps left of it, onto the same line, with the corner row's
-   look. Without this, Swap sat exactly on the surfaces button. */
-/* Keyed on :root[data-mg-surfaces] (src/modules/05-state.js), not on
-   a document-wide :has() on that button, which was asked again on
-   every button added anywhere. `html:root` keeps that rule's specificity. */
-html:root[data-mg-surfaces] [data-titlebar-cluster="right"] {
-  right: calc(12px + 24px + 2px) !important; top: calc(var(--mg-lights-y, 17px) - 12px) !important;
-  height: 24px; align-items: center !important; gap: 2px !important; translate: none !important;
+/* Keep top-right Settings, Layout Editor, Swap, HUD, and Right-Pane Toggle reachable
+   beside Monograph's Surfaces menu (14-surfaces.css). Only step left of Surfaces. */
+html:root[data-mg-surfaces]:not([data-shell="portal"]) [data-titlebar-cluster="right"] {
+  /* Clear both Windows self-drawn caption buttons (--titlebar-tools-right /
+     --window-controls-right) and any pane tools (Surfaces + optional Preview). */
+  right: calc(var(--titlebar-tools-right, var(--window-controls-right, 12px)) + var(--mg-pane-tools-w, 26px) + 4px) !important;
+  top: calc(var(--mg-lights-y, 17px) - 12px) !important;
+  height: 24px; align-items: center !important; gap: 4px !important; translate: none !important;
+}
+[data-titlebar-cluster],
+[data-titlebar-cluster] button,
+[data-window-controls],
+[data-window-controls] button,
+button[data-tour="mg-surfaces"],
+div:where(.fixed):not([data-titlebar-cluster]):has(> button[data-tour="mg-surfaces"]) {
+  -webkit-app-region: no-drag !important;
+  z-index: 60 !important;
 }
 [data-titlebar-cluster="right"] > button {
   width: 24px !important; height: 24px !important; padding: 0 !important; border-radius: var(--mg-r-tag) !important;
@@ -133,8 +146,10 @@ html:root[data-mg-surfaces] [data-titlebar-cluster="right"] {
 }
 [data-titlebar-cluster="right"] > button:hover { background: var(--mg-active) !important; color: var(--mg-text) !important; }
 [data-titlebar-cluster="right"] > button .codicon { font-size: 15px !important; }
-/* The left sidebar toggle lives in the corner (12-corner.css). No right one (⌘J still opens Files). */
-button:is([aria-label^="Hide right sidebar"], [aria-label^="Show right sidebar"]),
-#bb-collapse, [data-tour="right-pane-toggle"] { display: none !important; }
-/* No minimized-zone rails (vertical "Files" strip etc.) — ⌘J still opens Files */
-[data-tree-split] > div[style*="0 0 1.75rem"] { display: none !important; }
+/* Keep #bb-collapse hidden (titlebar cluster provides sidebar toggles), while
+   leaving right-pane-toggle and minimized pane rails visible & clickable. */
+#bb-collapse { display: none !important; }
+[data-tree-split] > div[style*="0 0 1.75rem"] {
+  background: var(--mg-surface) !important;
+  border-color: var(--mg-hairline) !important;
+}

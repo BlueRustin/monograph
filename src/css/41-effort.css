@@ -1,6 +1,7 @@
 /* Effort menu, drawn as a slider. The markup is Hermes' own menu (a radio
    group of levels plus the Thinking / Fast switches), so picking a level is
-   still Hermes' write path; only the shape changes. The plugin adds drag.
+   still Hermes' write path; only the shape changes. effortDrag() opts in
+   outside Windows. Without its marker Hermes keeps the labelled list.
 
    The menu is found by its own classes: Hermes' reasoning pill is the only
    dropdown-menu-content drawn with w-52 p-0 (model-edit-submenu's w-52 p-0
@@ -12,7 +13,7 @@
    Layout: the checked level becomes the title, its ::before the fill and its
    ::after the handle. Unchecked levels are the stops. --i is a level's index,
    --n the number of levels. */
-[data-slot="dropdown-menu-content"][data-slot].w-52.p-0:has(> [data-slot="dropdown-menu-radio-group"]) {
+:where([data-mg-effort-slider]) [data-slot="dropdown-menu-content"][data-slot].w-52.p-0:has(> [data-slot="dropdown-menu-radio-group"]) {
   --n: 7;
   --track: 30px;
   --head: 40px;
@@ -153,7 +154,7 @@
    speed at the top. The handle's halo grows with it.
    Cost: five small gradient tiles sliding inside one 30px strip, only while
    the menu is open. No canvas, no script, no extra element. */
-[data-slot="dropdown-menu-content"][data-slot].w-52.p-0:has(> [data-slot="dropdown-menu-radio-group"]) {
+:where([data-mg-effort-slider]) [data-slot="dropdown-menu-content"][data-slot].w-52.p-0:has(> [data-slot="dropdown-menu-radio-group"]) {
   > [data-slot="dropdown-menu-radio-group"] > [role="menuitemradio"][aria-checked="true"] {
     --p: calc((var(--i) + 1) / var(--n));
     --pp: calc(var(--p) * var(--p));

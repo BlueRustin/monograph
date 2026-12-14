@@ -42,9 +42,18 @@ button[data-variant="outline"]:not(:disabled):hover { box-shadow: inset 0 0 0 1p
    lands on gets one gray outline, set off the control so it reads against
    the surface around it. The reply head draws its own line (33-turns.css).
    `html :is()` outranks Hermes' important `outline-hidden` utilities. */
-html :is(button, a[href], input, textarea, select, [role="switch"], [role="tab"], [role="radio"], [role="checkbox"], [tabindex]:not([data-mg-head])):focus-visible:not(:is([role="menu"], [role="listbox"], [role="dialog"], [role^="menuitem"], [role="option"])) {
+html :is(button, a[href], input, textarea, select, [role="switch"], [role="tab"], [role="radio"], [role="checkbox"], [tabindex]:not([data-mg-head])):focus-visible:not(:is([role="menu"], [role="listbox"], [role="dialog"], [role^="menuitem"], [role="option"], [data-slot="composer-rich-input"], [data-slot="search-field"] input, [data-slot="composer-surface"] textarea, [data-slot="composer-surface"] input, [data-room-composer-surface] textarea, [data-room-composer-surface] input, [role="search"] input)) {
   outline: 2px solid var(--mg-text-2) !important;
   outline-offset: 1px !important;
+}
+/* Inner fields inside unified composer pills and search bars rely on their wrapper chrome, never an extra inner focus rectangle. */
+html :is([data-slot="composer-surface"], [data-slot="room-composer-surface"], [data-room-composer-surface], [data-slot="search-field"], [role="search"]) :is(input, textarea, [contenteditable]):is(:focus, :focus-visible) {
+  outline: none !important;
+  box-shadow: none !important;
+}
+html [data-slot="search-field"]:focus-within,
+html [data-slot="search-field"]:has(> input:focus) {
+  border-color: var(--mg-hairline-strong) !important;
 }
 /* Not a popup, and not its rows. A menu takes focus by script when it opens,
    and each row as the pointer crosses it; once anything has been typed the

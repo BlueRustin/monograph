@@ -26,11 +26,21 @@ svg[data-bloub] { pointer-events: none !important; }
 #bb-hero:active .bb-hero-face { transform: scale(.96); transition-duration: var(--mg-dur-1); }
 #bb-hero .bb-hero-name { font-size: var(--mg-fs-ui); font-weight: 500; color: var(--mg-text-2); transition: color var(--mg-dur-1) var(--mg-ease-out); }
 #bb-hero:hover .bb-hero-name, #bb-hero[data-active] .bb-hero-name { color: var(--mg-text); }
-[data-bb-roster-head] { position: absolute !important; height: 0 !important; overflow: visible !important; padding: 0 !important; margin: 0 !important; opacity: 0; pointer-events: none; }
-button[data-bb-anchor] { position: fixed !important; width: 180px !important; height: 1px !important; min-width: 0 !important; padding: 0 !important; }
-[data-bb-roster-head] button { width: 28px !important; height: 28px !important; border-radius: var(--mg-r-button) !important; background: var(--mg-raised) !important; color: var(--mg-text-2) !important; }
-[data-bb-roster-head] button:hover { background: var(--mg-raised-2) !important; color: var(--mg-text) !important; }
-[data-bb-roster-head] > div { gap: 8px !important; }
+/* ── Bots Roster Header & Actions (+ New bot / Group chat / Search / Filter) ── */
+[data-bb-roster-head] {
+  position: relative !important;
+  height: auto !important;
+  overflow: visible !important;
+  padding: 8px 12px 4px !important;
+  margin: 0 !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+[data-bb-roster-head] button { width: 26px !important; height: 26px !important; border-radius: var(--mg-r-button) !important; background: transparent !important; color: var(--mg-text-3) !important; }
+[data-bb-roster-head] button:hover { background: var(--mg-active) !important; color: var(--mg-text) !important; }
+[data-bb-roster-head] button[data-bb-anchor],
+button[data-bb-anchor] { position: fixed !important; width: 1px !important; height: 1px !important; min-width: 0 !important; min-height: 0 !important; padding: 0 !important; margin: 0 !important; border: 0 !important; opacity: 0 !important; pointer-events: none !important; z-index: -1 !important; }
+[data-bb-roster-head] > div { gap: 4px !important; }
 /* Bot rows: mascot, name, status line. Same fills as session rows. The mascot
    is the row's subject, so it is drawn larger than Hermes gives it (34px):
    --mg-bot-face, one value. The mascot engine writes 34px on its wrap and on
@@ -90,29 +100,28 @@ button[data-bb-anchor] { position: fixed !important; width: 180px !important; he
 #bb-picker .bb-more { font-size: var(--mg-fs-meta); color: var(--mg-text-3); background: transparent; padding: 2px 6px; }
 #bb-picker .bb-more:hover { color: var(--mg-text-2); }
 
-/* ── Left zone: sessions and bots share one column ── */
+/* ── Left zone: sessions and bots share one column with clear tabs ── */
 [data-bb-left-zone] { position: relative !important; }
 [data-bb-left-zone] > #mf-footer { position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; background: var(--mg-surface); }
 [data-bb-left-zone] > :not([data-panel-header]):not(#mf-footer):not(#bb-collapse) { padding-bottom: 58px; }
 [data-bb-left-zone] .uppercase { text-transform: none !important; letter-spacing: 0 !important; font-size: var(--mg-fs-meta) !important; font-weight: 500 !important; color: var(--mg-text-3) !important; }
-[data-bb-sidebar-tabs] { display: none !important; }
-[data-bb-left-zone] { padding-top: var(--mg-header-h) !important; }
-/* The window drags by the band above the sessions, but never by the zone
-   itself: Electron builds the drag area in document order, and the corner
-   cluster comes earlier in the document, so a draggable zone lands on top of
-   the sidebar button and swallows its clicks. Two strips, one each side of
-   the button, leave it alone. */
-[data-bb-left-zone]::before, [data-bb-left-zone]::after {
-  content: ""; position: absolute; top: 0; height: var(--mg-header-h);
-  pointer-events: none; -webkit-app-region: drag;
+/* Keep Sessions | Bots | Topics tab strip clearly visible without fighting topEdge tall header */
+[data-bb-sidebar-tabs] {
+  border-bottom: 1px solid var(--mg-hairline) !important;
+  background: var(--mg-surface) !important;
 }
-[data-bb-left-zone]::before { left: 0; width: calc(var(--mg-lights-x, 82px) - 4px); }
-[data-bb-left-zone]::after { left: calc(var(--mg-lights-x, 82px) + 30px); right: 0; }
-/* The hairline under the top band carries on across the sidebar side */
-[data-bb-left-zone] {
-  background-image: linear-gradient(var(--mg-hairline), var(--mg-hairline)) !important;
-  background-size: 100% 1px !important; background-repeat: no-repeat !important;
-  background-position: 0 calc(var(--mg-header-h) - 1px) !important;
+[data-bb-sidebar-tabs] [role="tablist"] {
+  padding-inline: 8px !important;
+  gap: 2px !important;
+}
+[data-bb-sidebar-tabs] [data-tree-tab] {
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  padding: 0 10px !important;
+  border-radius: var(--mg-r-tag) !important;
+}
+[data-bb-sidebar-tabs] [data-tree-tab][data-active="true"] {
+  color: var(--mg-text) !important;
 }
 [data-bb-collapsed] > #mf-footer { display: none !important; }
 [data-bb-rail] { visibility: hidden !important; }
@@ -138,5 +147,19 @@ button[data-bb-anchor] { position: fixed !important; width: 180px !important; he
 #bb-mascot .bb-code { opacity: 0; transform: scale(.6); }
 #bb-mascot[data-mode="bots"] .bb-face { opacity: 0; transform: scale(.6); }
 #bb-mascot[data-mode="bots"] .bb-code { opacity: 1; transform: none; }
-/* Bots: drop core "Scheduled jobs" rail (bot-panel has cron jobs) + its sash */
-[data-tree-split] > div:has(> [data-tree-group] [data-pane-tab-id="hermes-bots:routines"]) { display: none !important; }
+
+/* ── Routines / Cron cards: crisp shadcn-style dark surface ── */
+[data-slot="switch"] {
+  background-color: var(--mg-raised-2) !important;
+  border-color: var(--mg-hairline-strong) !important;
+}
+[data-slot="switch"][data-state="checked"] {
+  background-color: var(--mg-primary) !important;
+  border-color: var(--mg-primary) !important;
+}
+[data-slot="switch-thumb"] {
+  background-color: var(--mg-surface) !important;
+}
+[data-slot="switch"]:not([data-state="checked"]) [data-slot="switch-thumb"] {
+  background-color: var(--mg-text-2) !important;
+}

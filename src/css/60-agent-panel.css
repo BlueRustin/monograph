@@ -30,6 +30,7 @@
 
 .mg-agent-bar > .codicon { font-size: 14px; color: var(--mg-text-3); }
 .mg-agent-bar > span { flex: 1 1 auto; min-width: 0; }
+[data-tree-group]:has(> [data-panel-header] [data-tree-tab="monograph:agent"]) .mg-agent-bar { display: none; }
 
 .mg-agent-close {
   display: grid;

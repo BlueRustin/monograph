@@ -20,10 +20,60 @@
    editor has focus. Pin both the variable and the rule. */
 [data-slot="composer-surface"] { --dt-composer-ring: var(--mg-hairline); }
 [data-slot="composer-surface"]:focus-within,
-[data-slot="composer-surface"]:has([data-slot="composer-rich-input"]:focus-visible) { border-color: var(--mg-hairline) !important; }
+[data-slot="composer-surface"]:has([data-slot="composer-rich-input"]:focus-visible) { border-color: var(--mg-hairline-strong) !important; }
 [data-slot="composer-surface"] > [aria-hidden]:first-child { background: transparent !important; border: 0 !important; box-shadow: none !important; }
+[data-room-composer-surface] {
+  --composer-control-size: 28px;
+  --composer-control-primary-size: 28px;
+  border: 1px solid var(--mg-hairline) !important;
+  border-radius: var(--mg-r-composer) !important;
+  outline: 0 !important;
+  background: var(--mg-well) !important;
+  box-shadow: none !important;
+  transition: border-color var(--mg-dur-2) var(--mg-ease-out);
+}
+[data-room-composer-surface]:focus-within { border-color: var(--mg-hairline-strong) !important; }
+[data-room-composer-surface] > div[aria-hidden] { background: transparent !important; border: 0 !important; box-shadow: none !important; }
+[data-room-composer-grid] {
+  align-items: center !important;
+  padding: 8px 10px !important;
+  column-gap: 8px !important;
+}
+[data-room-composer-surface] button {
+  margin-bottom: 0 !important;
+  border-radius: 9999px !important;
+}
+[data-room-composer-surface] button[aria-label]:not([type="submit"]) {
+  width: 28px !important;
+  height: 28px !important;
+  min-width: 28px !important;
+  color: var(--mg-text-2) !important;
+}
+[data-room-composer-surface] button[type="submit"] {
+  width: 28px !important;
+  height: 28px !important;
+  min-width: 28px !important;
+  padding: 0 !important;
+  border-radius: 9999px !important;
+  background-color: var(--mg-primary) !important;
+  color: var(--mg-on-primary) !important;
+}
+[data-room-composer-surface] button[type="submit"]:disabled {
+  background-color: var(--mg-raised-2) !important;
+  color: var(--mg-text-3) !important;
+}
+[data-room-composer-surface] :is(textarea, input) {
+  min-height: 28px !important;
+  margin: 0 !important;
+  padding: 4px 2px !important;
+  line-height: 20px !important;
+  outline: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
 /* The controls sit 8px from the right, left and bottom edges alike */
-[data-slot="composer-fade"] { overflow: visible !important; padding: 6px 8px 8px !important; }
+[data-slot="composer-fade"] { overflow: visible !important; padding: 8px 10px 8px !important; }
+.thread-jump-button { margin-bottom: 6px !important; border-color: var(--mg-hairline-strong) !important; background: var(--mg-raised) !important; }
 
 /* The box is exactly the message column: its left edge is where replies start,
    its right edge is where your own messages end. (48px column padding, less

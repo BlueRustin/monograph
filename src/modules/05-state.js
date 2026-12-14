@@ -185,10 +185,10 @@ MODULES.push({
     }
 
     // ── Menus ──
-    // Radix opens and closes a menu on a pointer press, a key, or a pick;
-    // focus moves into the menu and back to its trigger on both. The body's
-    // direct children change when a menu's portal mounts or leaves.
-    const events = ['pointerdown', 'pointerup', 'click', 'keydown', 'keyup', 'focusin', 'focusout']
+    // Radix mounts/unmounts each open menu as a direct child of document.body,
+    // so watching body's childList catches both pointer and keyboard opens/closes
+    // without running querySelector in rAF on every composer keystroke.
+    const events = ['click']
 
     for (const type of events) {
       document.addEventListener(type, soon, { capture: true, passive: true })

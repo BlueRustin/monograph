@@ -646,6 +646,11 @@ function SurfacesGlyph() {
 }
 
 function effortDrag() {
+  // Keep Hermes' labelled radio and switch rows on Windows. A press in a
+  // vertical list must never commit another level based on its x coordinate.
+  if (/^win/i.test(navigator.platform)) return () => {}
+
+  document.documentElement.dataset.mgEffortSlider = ''
   let group = null
 
   const pick = event => {
@@ -687,6 +692,7 @@ function effortDrag() {
   document.addEventListener('pointercancel', up, true)
 
   return () => {
+    delete document.documentElement.dataset.mgEffortSlider
     document.removeEventListener('pointerdown', down, true)
     document.removeEventListener('pointermove', move, true)
     document.removeEventListener('pointerup', up, true)
@@ -2145,7 +2151,7 @@ function turnDecor() {
 
     const handover = streamedAt(next?.rows[0])
     const ended = Number.isFinite(handover) ? handover : stamp(times[times.length - 1])
-    const worked = Number.isFinite(started) && Number.isFinite(ended) && ended > started ? elapsedLabel((ended - started) / 1000) : ''
+    let worked = Number.isFinite(started) && Number.isFinite(ended) && ended > started ? elapsedLabel((ended - started) / 1000) : ''
 
     let calls = 0
     let notes = 0
@@ -2164,9 +2170,17 @@ function turnDecor() {
       notes -= 1
     }
 
+    const nativeSummaryBtn = pair.querySelector('[data-slot="aui_turn-work-summary"] button[aria-expanded]')
+    if (!worked && nativeSummaryBtn) {
+      const m = /Worked for\s+(.+)/i.exec(nativeSummaryBtn.textContent?.trim() ?? '')
+      if (m?.[1]) {
+        worked = m[1].trim()
+      }
+    }
+
     const parts = [calls && plural(calls, 'tool call'), notes && plural(notes, 'message')].filter(Boolean)
-    const steps = parts.join(', ') || (thoughts ? 'reasoning' : null)
-    const state = !steps ? 'plain' : disclose(folds, head, REST).phase === 'open' ? 'open' : 'closed'
+    const steps = parts.join(', ') || (thoughts > 1 ? 'reasoning' : nativeSummaryBtn ? 'work steps' : null)
+    const state = !steps ? 'plain' : (nativeSummaryBtn?.getAttribute('aria-expanded') === 'true' || disclose(folds, head, REST).phase === 'open') ? 'open' : 'closed'
     const key = head.dataset.messageId ?? ''
     const fresh = Boolean(steps && wasLive && !folded.has(key) && head.dataset.mgSeg !== state)
 
@@ -3005,7 +3019,14 @@ function turnDecor() {
     // The line the reader pressed stays under the pointer, open or folded.
     const fix = viewport ? bottom.anchor(viewport, lineOf.get(head) ?? head, 900) : () => {}
 
+    const nativeBtn = head.closest(PAIR)?.querySelector('[data-slot="aui_turn-work-summary"] button[aria-expanded]')
     toggle(head)
+    if (nativeBtn instanceof HTMLButtonElement) {
+      const wantOpen = head.dataset.mgOpen !== undefined || head.dataset.mgSeg === 'open'
+      if ((nativeBtn.getAttribute('aria-expanded') === 'true') !== wantOpen) {
+        nativeBtn.click()
+      }
+    }
     fix()
   }
 
@@ -3729,6 +3750,11 @@ export default {
           id: 'monograph-surfaces'
         })
       }
+      ctx.register({
+        area: 'sidebarNav.prefs',
+        data: { hide: ['timeline-replay:nav'] },
+        id: 'monograph-hide-timeline-replay'
+      })
     } catch (error) {
       console.warn('[monograph] surfaces button skipped:', error)
     }
@@ -3758,18 +3784,41 @@ export default {
 
     const placeLights = () => {
       const zoom = zoomNow()
-      const next = `${(82 / zoom).toFixed(2)}px ${(17 / zoom).toFixed(2)}px`
+      const controlsOnEnd = root.hasAttribute('data-window-controls-end') || !/mac/i.test(navigator.platform)
+      const lx = controlsOnEnd ? '14px' : `${(82 / zoom).toFixed(2)}px`
+      const ly = controlsOnEnd ? '17px' : `${(17 / zoom).toFixed(2)}px`
+      const next = `${lx} ${ly}`
 
       // Written only when it changes: nothing restyles on a plain resize.
       if (next !== lights) {
         lights = next
-        root.style.setProperty('--mg-lights-y', `${(17 / zoom).toFixed(2)}px`)
-        root.style.setProperty('--mg-lights-x', `${(82 / zoom).toFixed(2)}px`)
+        root.style.setProperty('--mg-lights-y', ly)
+        root.style.setProperty('--mg-lights-x', lx)
       }
     }
 
+    // Track pane-tools row width (Surfaces + optional Preview button) so the right
+    // system cluster clears it cleanly without colliding or relying on anchor().
+    let paneToolsEl = null
+    let paneToolsWidth = ''
+    const syncPaneToolsWidth = () => {
+      const target = document.querySelector('div:where(.fixed):not([data-titlebar-cluster]):has(> button[data-tour="mg-surfaces"])')
+      if (target !== paneToolsEl) {
+        paneToolsObserver.disconnect()
+        paneToolsEl = target
+        if (paneToolsEl) paneToolsObserver.observe(paneToolsEl)
+      }
+      const w = paneToolsEl ? `${Math.ceil(paneToolsEl.getBoundingClientRect().width)}px` : '0px'
+      if (w !== paneToolsWidth) {
+        paneToolsWidth = w
+        root.style.setProperty('--mg-pane-tools-w', w)
+      }
+    }
+    const paneToolsObserver = new ResizeObserver(syncPaneToolsWidth)
+
     const onResize = () => {
       placeLights()
+      syncPaneToolsWidth()
 
       if (typeof zoomApi?.factor !== 'function') {
         window.clearTimeout(settle)
@@ -3777,8 +3826,15 @@ export default {
       }
     }
 
+    const onChromeChanged = () => {
+      placeLights()
+      window.requestAnimationFrame(syncPaneToolsWidth)
+    }
+
     placeLights()
+    syncPaneToolsWidth()
     window.addEventListener('resize', onResize)
+    window.addEventListener('hermes:titlebar-chrome-changed', onChromeChanged)
 
     let stopZoom = null
 
@@ -3857,6 +3913,9 @@ export default {
       stopModelChips()
       stopQueuedBubbles()
       window.removeEventListener('resize', onResize)
+      window.removeEventListener('hermes:titlebar-chrome-changed', onChromeChanged)
+      paneToolsObserver.disconnect()
+      root.style.removeProperty('--mg-pane-tools-w')
       window.clearTimeout(settle)
 
       if (typeof stopZoom === 'function') {

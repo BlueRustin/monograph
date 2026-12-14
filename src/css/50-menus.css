@@ -9,6 +9,10 @@
   border: 1px solid var(--mg-hairline-strong) !important;
   box-shadow: none !important;
 }
+[data-slot="dialog-content"]:not([data-variant="media-lightbox"]) {
+  max-width: min(44rem, calc(100vw - 24px)) !important;
+  max-height: calc(100dvh - 24px) !important;
+}
 [data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-sub-trigger"], [role="menuitem"], [role="option"] { border-radius: var(--mg-r-tag) !important; }
 /* A destructive row (Delete, Remove, Reject): Hermes' red is a gray here, so
    the row is told by weight and its glyph (a trash can, drawn by Hermes) in
@@ -26,7 +30,7 @@
    button and just left of it, clear of the breadcrumb on the left. */
 [data-overlay-surface] > div > [data-glass-raised] ~ div[class~="top-0"] {
   top: calc(0.1875rem + var(--titlebar-height, 34px) / 2) !important;
-  left: auto !important; right: calc(var(--titlebar-tools-right, 0.75rem) + 36px) !important;
+  left: auto !important; right: calc(var(--window-controls-right, var(--titlebar-tools-right, 0.75rem)) + 36px) !important;
   translate: 0 -50% !important;
 }
 

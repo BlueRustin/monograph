@@ -11,14 +11,23 @@
   width: auto !important;
   max-width: min(78%, 36rem) !important;
   margin-left: auto !important;
-  padding: 8px 14px !important;
-  border: 0 !important;
+  padding: 9px 14px !important;
+  border: 1px solid var(--mg-hairline) !important;
   border-radius: var(--mg-r-bubble) !important;
   background-color: var(--mg-raised-2) !important;
   box-shadow: none !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
   color: var(--mg-text) !important;
+  animation: mg-arrive var(--mg-dur-2) var(--mg-ease-smooth) both;
+}
+/* Never overlap hover timestamp/restore controls on top of short right-aligned pills. */
+[data-role="user"] [data-slot="aui_user-bubble-tail"] {
+  top: calc(100% + 4px) !important;
+  bottom: auto !important;
+  right: 2px !important;
+  background: transparent !important;
+  padding: 0 !important;
 }
 [data-role="user"][data-mf-dup="1"],
 [data-role="user"][data-mf-dup="1"] + div:not([data-role]) { display: none !important; }
@@ -35,8 +44,22 @@
 .mf-att-card:hover { border-color: var(--mg-hairline-bold); }
 .mf-att-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-/* ── Assistant turn: no surface of its own ── */
-[data-role="assistant"] { background-color: transparent !important; box-shadow: none !important; }
+/* ── Assistant turn: no surface of its own; soft silver-grey prose reduces black-bg glare ── */
+[data-role="assistant"] {
+  background-color: transparent !important;
+  box-shadow: none !important;
+  --mg-text-assistant: #b9bac2;
+}
+[data-role="assistant"] .aui-md,
+[data-role="assistant"] .aui-md :is(p, li, td, th),
+[data-room-message="member"] .aui-md,
+[data-room-message="member"] .aui-md :is(p, li, td, th) {
+  color: var(--mg-text-assistant, #b9bac2);
+}
+[data-role="assistant"] .aui-md :is(h1, h2, h3, h4, h5, h6, strong, b),
+[data-room-message="member"] .aui-md :is(h1, h2, h3, h4, h5, h6, strong, b) {
+  color: var(--mg-text-2, #d4d4d8);
+}
 
 /* Inline code: a raised tag, no outline */
 [data-role="assistant"] .aui-md :not(pre) > code {
@@ -45,6 +68,7 @@
   border-radius: 5px !important;
   background-color: var(--mg-raised) !important;
   color: var(--mg-text) !important;
+  animation: mg-arrive var(--mg-dur-2) var(--mg-ease-smooth) both;
 }
 
 /* Code blocks sit in a well */
@@ -131,8 +155,9 @@
 
 /* ── Noise removed from the thread ── */
 [data-slot="aui_changed-files"] { display: none !important; }
-[data-role="system"]:has(.tool-memory-legendary-glyph) { display: none !important; }
 [data-slot="thread-timeline-ticks"] { display: none !important; }
+/* Preserve self-improvement ReviewNote banners ("Added to Memory", "Skill Patched") */
+.review-entrance { margin: 4px 0; }
 
 /* "Response stopped" becomes a small quiet tag, on the text's left edge (the
    message content already carries the indent) */

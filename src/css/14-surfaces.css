@@ -3,11 +3,12 @@
    band's centre line and give it the corner row's look. The glyph inside is
    the menu's trigger (see SurfacesGlyph in plugin.js) and fills the button. */
 div:where(.fixed):not([data-titlebar-cluster]):has(> button[data-tour="mg-surfaces"]) {
+  anchor-name: --mg-pane-tools;
   /* Hermes keeps room here for its settings and layout buttons, which this
-     theme hides (10-shell.css); the tab bar reserves that room too, so the
-     button takes it instead of sitting over the last tab. */
-  top: calc(var(--mg-lights-y, 17px) - 12px) !important; right: var(--titlebar-tools-right, 12px) !important;
-  height: 24px; align-items: center !important; gap: 2px !important;
+     theme hides (10-shell.css); on Windows, --window-controls-right reserves
+     the self-drawn caption buttons so this sits cleanly to their left. */
+  top: calc(var(--mg-lights-y, 17px) - 12px) !important; right: var(--titlebar-tools-right, var(--window-controls-right, 12px)) !important;
+  height: 24px; align-items: center !important; gap: 4px !important;
 }
 button[data-tour="mg-surfaces"] {
   position: relative; width: 24px !important; height: 24px !important; padding: 0 !important;

@@ -21,6 +21,11 @@
    a turn beside the stored one. The plugin marks the copy (markStale). */
 :is([data-slot="aui_user-message-root"], [data-slot="aui_assistant-message-root"])[data-mg-stale] { display: none !important; }
 
+/* Hide Hermes' native work summary line when Monograph draws its own .mg-line
+   so "Worked for X" never stacks twice (clicks on .mg-line sync the native
+   TurnWorkFold toggle via plugin.js). */
+[data-slot="aui_turn-work-summary"] { display: none !important; }
+
 /* ── "Worked for 7m 56s · 12 tool calls ›": one line and a hairline above each answer ──
    The line's room is kept by structure, not by the plugin's marks: the first
    reply row of a turn (the first in its group, or the first after a queued
@@ -178,7 +183,7 @@
 }
 [data-role="assistant"] [data-slot="aui_thinking-disclosure"] button[aria-expanded] {
   align-items: center !important; gap: 6px !important; min-height: 28px;
-  margin-inline: -6px; padding: 0 6px; border-radius: var(--mg-r-button, 8px);
+  margin-left: -6px; margin-right: 0; padding: 0 6px; border-radius: var(--mg-r-button, 8px);
   font-size: 12.5px; color: var(--mg-text-3);
   transition: background var(--mg-dur-1) var(--mg-ease-out), color var(--mg-dur-1) var(--mg-ease-out);
 }
