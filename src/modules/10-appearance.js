@@ -19,6 +19,7 @@ const apDefaults = () => ({
   avatar: typeof DEFAULTS.avatar === 'string' ? DEFAULTS.avatar : '',
   density: DEFAULTS.density === 'compact' ? 'compact' : 'comfortable',
   greeting: typeof DEFAULTS.greeting === 'string' ? DEFAULTS.greeting : '',
+  highlights: DEFAULTS.highlights === 'off' ? 'off' : 'on',
   motion: DEFAULTS.motion === 'off' ? 'off' : 'on',
   name: typeof DEFAULTS.name === 'string' ? DEFAULTS.name : '',
   thinking: DEFAULTS.thinking === 'line' ? 'line' : 'live',
@@ -33,6 +34,7 @@ const apText = (value, max) =>
     .join('')
 
 const apMotion = current => (current.motion === 'off' ? 'off' : 'on')
+const apHighlights = current => (current.highlights === 'off' ? 'off' : 'on')
 const apDensity = current => (current.density === 'compact' ? 'compact' : 'comfortable')
 const apPicture = current => (typeof current.avatar === 'string' && AP_PICTURE_URI.test(current.avatar) ? current.avatar : '')
 const apInitial = current => Array.from(String(current.name ?? '').trim())[0]?.toLocaleUpperCase() ?? ''
@@ -441,6 +443,20 @@ function AppearancePage() {
           })
         ]
       }),
+      jsxs('section', {
+        'aria-labelledby': 'mg-ap-highlights',
+        className: 'mg-ap-section',
+        children: [
+          jsx('h3', { className: 'mg-ap-heading', id: 'mg-ap-highlights', children: 'Reading' }),
+          jsx(ApToggle, {
+            checked: apHighlights(current) === 'on',
+            description: 'Select text in any finished chat reply to save persistent colour highlights across sessions.',
+            id: 'monograph-highlights',
+            label: 'Persistent chat highlights',
+            onChange: on => setConfig({ highlights: on ? 'on' : 'off' })
+          })
+        ]
+      }),
       jsx('section', { className: 'mg-ap-section mg-ap-section-last', children: jsx(ApResetRow, {}) })
     ]
   })
@@ -488,6 +504,16 @@ MODULES.push({
         keywords: ['monograph', 'density', 'compact', 'comfortable', 'spacing'],
         label: 'Toggle density',
         run: () => setConfig({ density: apDensity(getConfig()) === 'compact' ? 'comfortable' : 'compact' })
+      })
+
+      add({
+        detail: () => apHighlights(getConfig()),
+        detailVariant: 'state',
+        id: 'monograph-toggle-highlights',
+        keepOpen: true,
+        keywords: ['monograph', 'highlight', 'highlights', 'marker', 'reading', 'on', 'off'],
+        label: 'Toggle chat highlights',
+        run: () => setConfig({ highlights: apHighlights(getConfig()) === 'on' ? 'off' : 'on' })
       })
 
       // Hermes has no app action for a plugin's settings page, but it builds

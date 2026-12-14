@@ -23,7 +23,7 @@
 
 #mg-hl-bar {
   position: fixed;
-  z-index: 9998;
+  z-index: 99999;
   display: inline-flex;
   align-items: center;
   gap: 6px;

@@ -67,6 +67,7 @@ const toolsShown = current => current.tools !== 'hidden'
 // Live reasoning: "live" draws it as a few dim lines while the model works,
 // "line" draws none of it while the turn runs (it stays under "Worked for").
 const thinkingMode = current => (current.thinking === 'line' ? 'line' : 'live')
+const highlightsEnabled = current => current.highlights !== 'off'
 
 function applyConfig(current) {
   const root = document.documentElement
@@ -74,6 +75,7 @@ function applyConfig(current) {
   root.style.setProperty('--mg-greeting', JSON.stringify(greeting(current)))
   root.dataset.mgTools = toolsShown(current) ? 'shown' : 'hidden'
   root.dataset.mgThinking = thinkingMode(current)
+  root.dataset.mgHighlights = highlightsEnabled(current) ? 'on' : 'off'
   // Stylesheets read these two; anything else in the config is its module's.
   root.dataset.mgMotion = current.motion === 'off' ? 'off' : 'on'
   root.dataset.mgDensity = current.density === 'compact' ? 'compact' : 'comfortable'
@@ -3941,6 +3943,7 @@ export default {
         delete root.dataset.mgReady
         delete root.dataset.mgTools
         delete root.dataset.mgThinking
+        delete root.dataset.mgHighlights
         delete root.dataset.mgMotion
         delete root.dataset.mgDensity
         root.style.removeProperty('--mg-greeting')

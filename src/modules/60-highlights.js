@@ -11,7 +11,7 @@ const HL_COLORS = ['amber', 'cyan', 'mint', 'rose']
 const HL_PREFIX_LEN = 32
 const HL_MAX_ITEMS_PER_MSG = 80
 const HL_SCOPE = '[data-slot="aui_thread-viewport"], [data-room-transcript]'
-const HL_MSG = '[data-message-id], [data-room-message]'
+const HL_MSG = '[data-message-id], [data-slot="aui_assistant-message-root"], [data-room-message]'
 const HL_BODY = '[data-slot="aui_assistant-message-content"], [data-slot="aui_user-message-text"]'
 const HL_IGNORE = 'button, [data-slot="aui_message-streaming-marker"], [data-room-message-actions], [data-room-message-meta], #mg-hl-bar'
 
@@ -268,13 +268,13 @@ function hlMsgKey(msgEl) {
   }
 
   const role = msgEl.getAttribute('data-room-message') || msgEl.getAttribute('data-role') || 'msg'
-  const text = (hlBodyOf(msgEl)?.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 120)
+  const norm = (hlBodyOf(msgEl)?.textContent || '').replace(/\s+/g, ' ').trim()
 
-  if (!text) {
+  if (!norm) {
     return ''
   }
 
-  const key = `room:${role}:${hlHash(text)}`
+  const key = `${role}:${hlHash(norm.slice(0, 140))}:${norm.length}`
 
   msgEl.dataset.mgHlKey = key
   return key
@@ -344,6 +344,7 @@ MODULES.push({
     }
 
     let store = hlCleanStore(storage?.get?.(HL_KEY, {}))
+    let enabled = getConfig?.().highlights !== 'off'
     let storeRev = 1
     let paintFrame = 0
     let selTimer = 0
@@ -406,14 +407,16 @@ MODULES.push({
       const barH = 30
       const cx = rect.left + rect.width / 2
       const clampedX = Math.max(barW / 2 + 10, Math.min(window.innerWidth - barW / 2 - 10, cx))
-      const placeBelow = rect.top < 54
+      const placeBelow = rect.top < 58
 
       bar.dataset.mgHlSide = placeBelow ? 'below' : 'above'
       bar.style.left = `${Math.round(clampedX)}px`
-      bar.style.top = `${Math.round(placeBelow ? Math.min(window.innerHeight - barH - 8, rect.bottom + 8) : Math.max(8, rect.top - barH - 8))}px`
+      bar.style.top = `${Math.round(placeBelow ? Math.min(window.innerHeight - barH - 8, rect.bottom + 38) : Math.max(8, rect.top - barH - 12))}px`
 
       requestAnimationFrame(() => {
-        bar.dataset.mgHlOpen = ''
+        if (!bar.hidden) {
+          bar.dataset.mgHlOpen = ''
+        }
       })
     }
 
@@ -421,7 +424,7 @@ MODULES.push({
       paintFrame = 0
 
       const buckets = new Map(HL_COLORS.map(color => [color, []]))
-      const hasAny = Object.keys(store).length > 0
+      const hasAny = enabled && Object.keys(store).length > 0
 
       if (hasAny) {
         for (const scope of document.querySelectorAll(HL_SCOPE)) {
@@ -552,6 +555,10 @@ MODULES.push({
     const inspectSelection = () => {
       selTimer = 0
 
+      if (!enabled) {
+        return
+      }
+
       const sel = window.getSelection()
 
       if (!sel || sel.isCollapsed || sel.rangeCount < 1) {
@@ -574,19 +581,27 @@ MODULES.push({
 
       const bodyEl = hlBodyOf(startMsg)
 
-      if (!bodyEl || !bodyEl.contains(range.commonAncestorContainer)) {
+      if (!bodyEl || !startMsg.contains(range.commonAncestorContainer)) {
         hideBar()
         return
       }
 
       const { text, runs } = hlCollectRuns(bodyEl)
-      const start = hlOffsetAt(bodyEl, runs, range.startContainer, range.startOffset)
-      const end = hlOffsetAt(bodyEl, runs, range.endContainer, range.endOffset)
+
+      if (!runs.length || !text) {
+        return
+      }
+
+      let start = hlOffsetAt(bodyEl, runs, range.startContainer, range.startOffset)
+      let end = hlOffsetAt(bodyEl, runs, range.endContainer, range.endOffset)
 
       if (start < 0 || end <= start) {
         hideBar()
         return
       }
+
+      start = Math.max(0, Math.min(start, text.length))
+      end = Math.max(0, Math.min(end, text.length))
 
       const exact = text.slice(start, end)
 
@@ -635,7 +650,7 @@ MODULES.push({
     }
 
     const onPointerUp = e => {
-      if (e.button !== 0 || (e.target instanceof Element && e.target.closest('#mg-hl-bar'))) {
+      if (!enabled || e.button !== 0 || (e.target instanceof Element && e.target.closest('#mg-hl-bar'))) {
         return
       }
 
@@ -643,7 +658,7 @@ MODULES.push({
     }
 
     const onClick = e => {
-      if (e.target instanceof Element && e.target.closest('#mg-hl-bar, a, button, input, textarea, select, summary, [role="button"]')) {
+      if (!enabled || (e.target instanceof Element && e.target.closest('#mg-hl-bar, a, button, input, textarea, select, summary, [role="button"]'))) {
         return
       }
 
@@ -687,7 +702,7 @@ MODULES.push({
         return
       }
 
-      if (e.shiftKey) {
+      if (enabled && e.shiftKey) {
         scheduleInspect()
       }
     }
@@ -699,7 +714,7 @@ MODULES.push({
     }
 
     const mo = new MutationObserver(recs => {
-      if (!Object.keys(store).length) {
+      if (!enabled || !Object.keys(store).length) {
         return
       }
 
@@ -727,8 +742,47 @@ MODULES.push({
       attributeFilter: ['data-message-streaming', 'data-message-id']
     })
 
+    const unsubConfig = typeof subscribe === 'function'
+      ? subscribe(() => {
+          const next = getConfig?.().highlights !== 'off'
+
+          if (next === enabled) {
+            return
+          }
+
+          enabled = next
+
+          if (!enabled) {
+            clearTimeout(selTimer)
+            hideBar()
+          }
+
+          schedulePaint()
+        })
+      : () => undefined
+
+    const onSelectionChange = () => {
+      if (!enabled) {
+        return
+      }
+
+      const sel = window.getSelection()
+
+      if (!sel || sel.isCollapsed) {
+        if (pendingTarget?.mode === 'selection') {
+          hideBar()
+        }
+
+        return
+      }
+
+      clearTimeout(selTimer)
+      selTimer = setTimeout(inspectSelection, 130)
+    }
+
     document.addEventListener('pointerdown', onPointerDown, true)
     document.addEventListener('pointerup', onPointerUp, true)
+    document.addEventListener('selectionchange', onSelectionChange)
     document.addEventListener('click', onClick, true)
     document.addEventListener('keyup', onKeyUp, true)
     document.addEventListener('scroll', onScroll, true)
@@ -739,9 +793,11 @@ MODULES.push({
       clearTimeout(selTimer)
       cancelAnimationFrame(paintFrame)
       cancelAnimationFrame(hideFrame)
+      unsubConfig()
       mo.disconnect()
       document.removeEventListener('pointerdown', onPointerDown, true)
       document.removeEventListener('pointerup', onPointerUp, true)
+      document.removeEventListener('selectionchange', onSelectionChange)
       document.removeEventListener('click', onClick, true)
       document.removeEventListener('keyup', onKeyUp, true)
       document.removeEventListener('scroll', onScroll, true)
