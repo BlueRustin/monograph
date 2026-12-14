@@ -74,3 +74,11 @@ test('hlSameAnchor detects overlapping spans cleanly', () => {
   assert.equal(hlSameAnchor({ start: 5, end: 10 }, { start: 9, end: 14 }), true)
   assert.equal(hlSameAnchor({ start: 5, end: 10 }, { start: 10, end: 14 }), false)
 })
+
+test('60-highlights never reads shadowed bare CSS.highlights (plugin.js declares const CSS = "...")', () => {
+  const code = moduleSrc.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')
+
+  assert.equal(/(?<![.\w])CSS\.highlights\b/.test(code), false)
+  assert.match(code, /window\.CSS[\s\S]*highlights/)
+})
+

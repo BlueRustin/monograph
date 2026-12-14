@@ -339,10 +339,6 @@ function hlCreateBar(onPickColor, onErase) {
 MODULES.push({
   id: 'highlights',
   start() {
-    if (typeof CSS === 'undefined' || !CSS.highlights || typeof Highlight !== 'function') {
-      return () => undefined
-    }
-
     let store = hlCleanStore(storage?.get?.(HL_KEY, {}))
     let enabled = getConfig?.().highlights !== 'off'
     let storeRev = 1
@@ -351,15 +347,23 @@ MODULES.push({
     let pendingTarget = null
     let hideFrame = 0
 
+    // `monograph` defines top-level `const CSS = "..."`, so read the browser API off window.
+    const hlRegistry = (typeof window !== 'undefined' ? window.CSS : globalThis.CSS)?.highlights
+    const HighlightCtor = typeof Highlight === 'function' ? Highlight : window?.Highlight
+
+    if (!hlRegistry || typeof HighlightCtor !== 'function') {
+      return () => undefined
+    }
+
     const registry = new Map()
     const renderedByMsg = new WeakMap()
 
     for (const color of HL_COLORS) {
-      const hl = new Highlight()
+      const hl = new HighlightCtor()
 
       hl.priority = 1
       registry.set(color, hl)
-      CSS.highlights.set(`mg-hl-${color}`, hl)
+      hlRegistry.set(`mg-hl-${color}`, hl)
     }
 
     const { bar, sep, erase } = hlCreateBar(pickColor, eraseTarget)
@@ -646,6 +650,11 @@ MODULES.push({
         return
       }
 
+      // Allow right-clicking selected text (e.g. Copy) without dismissing the bar first.
+      if (e.button === 2 && !bar.hidden) {
+        return
+      }
+
       hideBar()
     }
 
@@ -804,7 +813,7 @@ MODULES.push({
       bar.remove()
 
       for (const color of HL_COLORS) {
-        CSS.highlights.delete(`mg-hl-${color}`)
+        hlRegistry.delete(`mg-hl-${color}`)
       }
     }
   }

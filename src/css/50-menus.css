@@ -25,6 +25,55 @@
 /* What lies under a dialog or a full-page overlay is dimmed, not blurred.
    (A blurred backdrop is also re-sampled on every frame while it fades.) */
 [data-slot="dialog-overlay"], [data-overlay-surface] { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+
+/* ── Command Palette (Ctrl+K) & floating HUD polish ── */
+.hermes-floating-surface {
+  top: clamp(54px, 12vh, 116px) !important;
+  border-radius: 14px !important;
+  background: rgba(16, 16, 18, 0.96) !important;
+  border: 1px solid var(--mg-hairline-bold) !important;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.04) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+.fixed.inset-0:has(+ .hermes-floating-surface) {
+  background: rgba(0, 0, 0, 0.45) !important;
+}
+.hermes-floating-surface [data-slot="command-input-wrapper"] {
+  height: 46px !important;
+  padding: 0 14px !important;
+  border-bottom: 1px solid var(--mg-hairline) !important;
+  background: transparent !important;
+}
+.hermes-floating-surface [data-slot="command-input"],
+.hermes-floating-surface [data-slot="command-input"]:focus,
+.hermes-floating-surface [data-slot="command-input"]:focus-visible {
+  outline: none !important;
+  outline-offset: 0 !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  font-size: 13.5px !important;
+}
+.hermes-floating-surface [data-slot="command-list"] {
+  padding: 6px !important;
+}
+.hermes-floating-surface [data-slot="command-item"] {
+  border-radius: 8px !important;
+  min-height: 34px !important;
+  padding: 7px 10px !important;
+  transition: background-color var(--mg-dur-1) var(--mg-ease-out);
+}
+.hermes-floating-surface [data-slot="command-item"][data-selected="true"] {
+  background: rgba(255, 255, 255, 0.09) !important;
+  color: var(--mg-text) !important;
+}
+.hermes-floating-surface [data-slot="command-item"] kbd {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  color: var(--mg-text-2) !important;
+  border-radius: 5px !important;
+  box-shadow: none !important;
+}
 /* A full-page overlay (Settings) hangs its search pill across the card's top
    edge, half outside the frame. It moves inside, onto the line of the close
    button and just left of it, clear of the breadcrumb on the left. */
