@@ -18,6 +18,7 @@
   ["sakana", ["sakana", "fugu"], "#E0483A"],
   ["upstage", ["upstage", "solar-"], "#8867FB"],
   ["mistral", ["mistral", "codestral", "devstral", "mixtral"], "#FA520F"],
+  ["subq", ["subq", "savant"], "#EA5324"],
   ["hermes", ["hermes", "nousresearch"], "#C9C9CE"],
   ["openrouter", ["openrouter"], "#6566F1"]
  ]
