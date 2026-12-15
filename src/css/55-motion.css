@@ -149,7 +149,7 @@ button[data-slot="button"]:not(:disabled, [data-variant="link"], [data-variant="
    paint on every frame for as long as a turn runs. Opacity alone stays on
    the compositor; the title keeps its own colour. Ends when Hermes drops
    data-working with the turn. */
-[data-slot="sidebar"] :is(.row-hover[data-working="true"], .mf-srow[data-working="true"]) :is(.hover-marquee-inner, .mf-stitle) {
+[data-slot="sidebar"] :is(.row-hover[data-working="true"]:not(:has([aria-label="Needs your input"], .bg-ds-warning)), .mf-srow[data-working="true"]) :is(.hover-marquee-inner, .mf-stitle) {
   background: none;
   -webkit-background-clip: border-box;
   background-clip: border-box;

@@ -68,6 +68,7 @@ const toolsShown = current => current.tools !== 'hidden'
 // "line" draws none of it while the turn runs (it stays under "Worked for").
 const thinkingMode = current => (current.thinking === 'line' ? 'line' : 'live')
 const highlightsEnabled = current => current.highlights !== 'off'
+const sessionTagsMode = current => (current.sessionTags === 'dots' ? 'dots' : 'pills')
 
 function applyConfig(current) {
   const root = document.documentElement
@@ -76,6 +77,7 @@ function applyConfig(current) {
   root.dataset.mgTools = toolsShown(current) ? 'shown' : 'hidden'
   root.dataset.mgThinking = thinkingMode(current)
   root.dataset.mgHighlights = highlightsEnabled(current) ? 'on' : 'off'
+  root.dataset.mgTags = sessionTagsMode(current)
   // Stylesheets read these two; anything else in the config is its module's.
   root.dataset.mgMotion = current.motion === 'off' ? 'off' : 'on'
   root.dataset.mgDensity = current.density === 'compact' ? 'compact' : 'comfortable'

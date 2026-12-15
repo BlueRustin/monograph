@@ -55,35 +55,171 @@
   content: attr(data-preview); display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   font-size: 0.6875rem; color: var(--mg-text-3);
 }
-/* Sidebar: no status dot / grab lead on session rows */
-[data-slot="sidebar"] .row-hover span.grid.shrink-0[class*="size-3.5"] { display: none !important; }
+/* Sidebar: hide duplicate lead status dot only when the row has the trailing age/tag slot */
+[data-slot="sidebar"] .row-hover:has(time) span.grid.shrink-0[class*="size-3.5"] { display: none !important; }
 /* The model's mark at the head of a session row (src/modules/25-session-marks.js) */
 [data-slot="sidebar"] .mg-row-model { flex: none; align-self: center; width: 13px; height: 13px; margin-right: 6px; }
-/* Working session: compositor-friendly pulse instead of background-clip: text
-   paint storms every frame. */
-[data-slot="sidebar"] :is(.row-hover[data-working="true"], .mf-srow[data-working="true"]) :is(.hover-marquee-inner, .mf-stitle) {
+
+/* Working / Background rows pulse gently; Needs-input rows stay crisp steady white so urgent prompts stand out */
+[data-slot="sidebar"] :is(.row-hover[data-working="true"]:not(:has([aria-label="Needs your input"], .bg-ds-warning)), .mf-srow[data-working="true"]) :is(.hover-marquee-inner, .mf-stitle) {
   color: var(--mg-text-2) !important;
   animation: monograph-pulse 1.6s ease-in-out infinite;
 }
-/* Working session: spinner ring replaces the timestamp (folder rows get one at the right edge) */
-[data-slot="sidebar"] .row-hover[data-working="true"] time { font-size: 0 !important; display: inline-flex; vertical-align: middle; }
-[data-slot="sidebar"] .row-hover[data-working="true"] time::after,
+[data-slot="sidebar"] .row-hover:has([aria-label="Needs your input"], .bg-ds-warning) .hover-marquee-inner {
+  color: var(--mg-text) !important;
+  font-weight: 500;
+  animation: none !important;
+}
+
+/* ── Redesigned Session Status Pills (default: pills; toggleable in Settings -> Monograph) ──
+   Each state uses mutually exclusive selectors so spinner, background orbit,
+   amber Needs you, and emerald unread indicators never bleed into each other. */
+
+/* 1. Working / Stalled -> obsidian pill + spinning arc + "Working" */
+:root:not([data-mg-tags="dots"]) [data-slot="sidebar"] .row-hover[data-working="true"]:not(:has([aria-label="Needs your input"], .bg-ds-warning, [aria-label="Background task running"], .border-dashed)) time {
+  font-size: 0 !important;
+  display: inline-flex !important;
+  align-items: center;
+  gap: 5px;
+  vertical-align: middle;
+  padding: 2px 7px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid var(--mg-hairline-strong);
+  line-height: 1;
+  white-space: nowrap;
+}
+:root:not([data-mg-tags="dots"]) [data-slot="sidebar"] .row-hover[data-working="true"]:not(:has([aria-label="Needs your input"], .bg-ds-warning, [aria-label="Background task running"], .border-dashed)) time::before {
+  content: "";
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 1.5px solid var(--mg-hairline-bold);
+  border-top-color: var(--mg-primary);
+  animation: mf-spin .8s linear infinite;
+}
+:root:not([data-mg-tags="dots"]) [data-slot="sidebar"] .row-hover[data-working="true"]:not(:has([aria-label="Needs your input"], .bg-ds-warning, [aria-label="Background task running"], .border-dashed)) time::after {
+  content: "Working";
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--mg-text-2);
+  line-height: 1.25;
+}
+
+/* 2. Background task / Subagents -> sky orbit pill + "Running" */
+:root:not([data-mg-tags="dots"]) [data-slot="sidebar"] .row-hover:not(:has([aria-label="Needs your input"], .bg-ds-warning)):has([aria-label="Background task running"], .border-dashed) time {
+  font-size: 0 !important;
+  display: inline-flex !important;
+  align-items: center;
+  gap: 5px;
+  vertical-align: middle;
+  padding: 2px 7px;
+  border-radius: 9999px;
+  background: rgba(56, 189, 248, 0.09);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  line-height: 1;
+  white-space: nowrap;
+}
+:root:not([data-mg-tags="dots"]) [data-slot="sidebar"] .row-hover:not(:has([aria-label="Needs your input"], .bg-ds-warning)):has([aria-label="Background task running"], .border-dashed) time::before {
+  content: "";
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 1.5px dashed #7dd3fc;
+  animation: mf-spin 2s linear infinite;
+}
+:root:not([data-mg-tags="dots"]) [data-slot="sidebar"] .row-hover:not(:has([aria-label="Needs your input"], .bg-ds-warning)):has([aria-label="Background task running"], .border-dashed) time::after {
+  content: "Running";
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: #7dd3fc;
+  line-height: 1.25;
+}
+
+/* 3. Needs your input / Needs attention -> amber pill + breathing amber dot + "Needs you" */
+:root:not([data-mg-tags="dots"]) [data-slot="sidebar"] .row-hover:has([aria-label="Needs your input"], .bg-ds-warning) time {
+  font-size: 0 !important;
+  display: inline-flex !important;
+  align-items: center;
+  gap: 5px;
+  vertical-align: middle;
+  padding: 2px 7px;
+  border-radius: 9999px;
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(245, 158, 11, 0.34);
+  line-height: 1;
+  white-space: nowrap;
+}
+:root:not([data-mg-tags="dots"]) [data-slot="sidebar"] .row-hover:has([aria-label="Needs your input"], .bg-ds-warning) time::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #fbbf24;
+  animation: monograph-pulse 1.4s ease-in-out infinite;
+}
+:root:not([data-mg-tags="dots"]) [data-slot="sidebar"] .row-hover:has([aria-label="Needs your input"], .bg-ds-warning) time::after {
+  content: "Needs you";
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: #fbbf24;
+  line-height: 1.25;
+}
+
+/* 4. Finished while away (unread) -> emerald dot beside the age + full-brightness title */
+:root:not([data-mg-tags="dots"]) [data-slot="sidebar"] .row-hover:not([data-working="true"]):has([aria-label="Finished — unread"]) time {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  vertical-align: middle;
+  color: var(--mg-text-2);
+}
+:root:not([data-mg-tags="dots"]) [data-slot="sidebar"] .row-hover:not([data-working="true"]):has([aria-label="Finished — unread"]) time::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #34d399;
+  animation: mf-pop .4s var(--mg-ease-spring) both;
+}
+
+/* ── Minimal Dots mode (data-mg-tags="dots") ── */
+:root[data-mg-tags="dots"] [data-slot="sidebar"] .row-hover[data-working="true"] time,
+:root[data-mg-tags="dots"] [data-slot="sidebar"] .row-hover:not([data-working="true"]):has([aria-label="Finished — unread"]) time,
+:root[data-mg-tags="dots"] [data-slot="sidebar"] .row-hover:has([aria-label="Needs your input"], .bg-ds-warning) time {
+  font-size: 0 !important;
+  display: inline-flex;
+  vertical-align: middle;
+}
+:root[data-mg-tags="dots"] [data-slot="sidebar"] .row-hover[data-working="true"]:not(:has([aria-label="Needs your input"], .bg-ds-warning, [aria-label="Background task running"], .border-dashed)) time::after,
 [data-slot="sidebar"] .mf-srow[data-working="true"]::after {
   content: ""; display: inline-block; width: 9px; height: 9px; flex-shrink: 0;
   border-radius: 50%; border: 1.5px solid var(--mg-hairline-bold); border-top-color: var(--mg-primary);
   animation: mf-spin .8s linear infinite;
 }
 [data-slot="sidebar"] .mf-srow[data-working="true"]::after { margin-left: auto; }
-/* Finished while away (unread): solid white dot replaces the timestamp, title at full brightness */
-[data-slot="sidebar"] .row-hover:not([data-working="true"]):has([aria-label="Finished — unread"]) time { font-size: 0 !important; display: inline-flex; vertical-align: middle; }
-[data-slot="sidebar"] .row-hover:not([data-working="true"]):has([aria-label="Finished — unread"]) time::after {
-  content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--mg-primary);
+:root[data-mg-tags="dots"] [data-slot="sidebar"] .row-hover:not(:has([aria-label="Needs your input"], .bg-ds-warning)):has([aria-label="Background task running"], .border-dashed) time::after {
+  content: ""; display: inline-block; width: 9px; height: 9px; flex-shrink: 0;
+  border-radius: 50%; border: 1.5px dashed #7dd3fc;
+  animation: mf-spin 2s linear infinite;
+}
+:root[data-mg-tags="dots"] [data-slot="sidebar"] .row-hover:not([data-working="true"]):has([aria-label="Finished — unread"]) time::after {
+  content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #34d399;
   animation: mf-pop .4s var(--mg-ease-spring) both;
 }
-/* Needs your input: hollow white ring that breathes */
-[data-slot="sidebar"] .row-hover:has([aria-label="Needs your input"]) time { font-size: 0 !important; display: inline-flex; vertical-align: middle; }
-[data-slot="sidebar"] .row-hover:has([aria-label="Needs your input"]) time::after {
-  content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--mg-primary);
+:root[data-mg-tags="dots"] [data-slot="sidebar"] .row-hover:has([aria-label="Needs your input"], .bg-ds-warning) time::after {
+  content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #fbbf24;
   animation: monograph-pulse 1.4s ease-in-out infinite;
 }
 /* Title strength, three steps, by text colour (never opacity, which would

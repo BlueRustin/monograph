@@ -22,6 +22,7 @@ const apDefaults = () => ({
   highlights: DEFAULTS.highlights === 'off' ? 'off' : 'on',
   motion: DEFAULTS.motion === 'off' ? 'off' : 'on',
   name: typeof DEFAULTS.name === 'string' ? DEFAULTS.name : '',
+  sessionTags: DEFAULTS.sessionTags === 'dots' ? 'dots' : 'pills',
   thinking: DEFAULTS.thinking === 'line' ? 'line' : 'live',
   tools: DEFAULTS.tools === 'hidden' ? 'hidden' : 'shown'
 })
@@ -35,6 +36,7 @@ const apText = (value, max) =>
 
 const apMotion = current => (current.motion === 'off' ? 'off' : 'on')
 const apHighlights = current => (current.highlights === 'off' ? 'off' : 'on')
+const apSessionTags = current => (current.sessionTags === 'dots' ? 'dots' : 'pills')
 const apDensity = current => (current.density === 'compact' ? 'compact' : 'comfortable')
 const apPicture = current => (typeof current.avatar === 'string' && AP_PICTURE_URI.test(current.avatar) ? current.avatar : '')
 const apInitial = current => Array.from(String(current.name ?? '').trim())[0]?.toLocaleUpperCase() ?? ''
@@ -426,6 +428,20 @@ function AppearancePage() {
             description: 'Compact tightens the space between turns, tool rows, paragraphs and sidebar rows. The composer and the top band keep their size.',
             id: 'monograph-density',
             title: 'Density'
+          }),
+          jsx(ApRow, {
+            action: jsx(ApChoice, {
+              label: 'Session status tags',
+              onChange: id => setConfig({ sessionTags: id === 'dots' ? 'dots' : 'pills' }),
+              options: [
+                { id: 'pills', label: 'Pills' },
+                { id: 'dots', label: 'Dots' }
+              ],
+              value: apSessionTags(current)
+            }),
+            description: 'Pills display Working, Needs you, and Running tags beside active sessions. Dots keep compact indicators only.',
+            id: 'monograph-session-tags',
+            title: 'Session status tags'
           })
         ]
       }),
@@ -514,6 +530,16 @@ MODULES.push({
         keywords: ['monograph', 'highlight', 'highlights', 'marker', 'reading', 'on', 'off'],
         label: 'Toggle chat highlights',
         run: () => setConfig({ highlights: apHighlights(getConfig()) === 'on' ? 'off' : 'on' })
+      })
+
+      add({
+        detail: () => apSessionTags(getConfig()),
+        detailVariant: 'state',
+        id: 'monograph-toggle-session-tags',
+        keepOpen: true,
+        keywords: ['monograph', 'session', 'tags', 'pills', 'dots', 'working', 'needs', 'attention', 'sidebar'],
+        label: 'Toggle session status tags',
+        run: () => setConfig({ sessionTags: apSessionTags(getConfig()) === 'dots' ? 'pills' : 'dots' })
       })
 
       // Hermes has no app action for a plugin's settings page, but it builds
